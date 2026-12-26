@@ -169,8 +169,11 @@ def build_sleeve_signal_from_arrays(
 def generate_phase8_live_signals(
     root_dir: Path,
     capital_usd: float = 100_000.0,
+    fetch_live: bool = False,
 ) -> dict[str, Any]:
     """Compute live dynamic Phase 8 2026 portfolio state + exact per-sleeve signals."""
+    from xau_factory.paper.live_data_fetcher import fetch_binance_15m_tail, fetch_yahoo_tail, merge_tail_bars
+
     summary_path = root_dir / "deliverables" / "phase8" / "phase8_validation_summary.json"
     summary = json.loads(summary_path.read_text(encoding="utf-8"))
     w26 = [a for a in summary["wfo_audits"] if int(a["year"]) == 2026][0]
@@ -191,10 +194,16 @@ def generate_phase8_live_signals(
     c_res_map: dict[str, BacktestResult] = {}
     sleeve_classes: dict[str, str] = {}
     compiled_cache: dict[str, tuple[BarData, np.ndarray, np.ndarray, Any]] = {}
+    live_bars_added: dict[str, int] = {}
 
     for sym, sids in by_sym.items():
         spec = ASSET_SPECS[sym]
         raw = pd.read_parquet(spec.data_path, columns=["ts_ns", "open", "high", "low", "close", "volume"])
+        if fetch_live:
+            last_ms = int(raw["ts_ns"].iloc[-1]) // 1_000_000 + 1
+            tail = fetch_binance_15m_tail(sym, last_ms) if sym in ("BTCUSDT", "ETHUSDT") else fetch_yahoo_tail(sym)
+            raw, n_new = merge_tail_bars(raw, tail)
+            live_bars_added[sym] = n_new
         b_ts = raw["ts_ns"].to_numpy(np.int64)
         b_o = raw["open"].to_numpy(np.float64)
         b_h = raw["high"].to_numpy(np.float64)

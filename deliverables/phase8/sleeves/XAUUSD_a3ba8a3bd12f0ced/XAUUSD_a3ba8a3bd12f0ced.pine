@@ -17,7 +17,7 @@ beTriggerR   = input.float(1.00, "Break-Even Trigger (R)", minval=0.5, step=0.25
 trailEnabled = input.bool(true, "Enable ATR Trailing")
 trailMult    = input.float(3.00, "Trailing ATR Mult", minval=0.5, step=0.25)
 timeEnabled  = input.bool(false, "Enable Time Exit")
-maxHoldBars  = input.int(0, "Max Hold Bars", minval=1)
+maxHoldBars  = input.int(24, "Max Hold Bars", minval=1)
 allowLong    = input.bool(true, "Allow Long")
 allowShort   = input.bool(true, "Allow Short")
 sessInput    = input.session("2300-2100", "Session Filter (ALL_NON_ROLLOVER)")

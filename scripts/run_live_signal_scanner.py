@@ -17,11 +17,14 @@ from xau_factory.paper.live_signal_engine import generate_phase8_live_signals
 def main() -> None:
     ap = argparse.ArgumentParser(description="Project XAU Dynamic Live Signal & Alert Scanner (PAPER_ONLY)")
     ap.add_argument("--capital", type=float, default=100_000.0, help="Account capital in USD (default 100000)")
+    ap.add_argument("--fetch-live", action="store_true", help="Fetch latest closed bars from Binance/Yahoo before scanning")
+    ap.add_argument("--telegram", action="store_true", help="Send formatted HTML alert to Telegram (uses TELEGRAM_BOT_TOKEN & TELEGRAM_CHAT_ID)")
+    ap.add_argument("--telegram-chat-id", type=str, default="", help="Telegram chat ID override")
     ap.add_argument("--webhook-url", type=str, default="", help="Optional JSON webhook URL (Discord/Telegram relay)")
     ap.add_argument("--journal-db", type=str, default="artifacts/paper_autonomous_journal.sqlite", help="SQLite PAPER_ONLY signal journal")
     args = ap.parse_args()
 
-    payload = generate_phase8_live_signals(ROOT, capital_usd=args.capital)
+    payload = generate_phase8_live_signals(ROOT, capital_usd=args.capital, fetch_live=args.fetch_live)
     out_dir = ROOT / "deliverables" / "phase8"
     out_dir.mkdir(parents=True, exist_ok=True)
     json_path = out_dir / "live_signals_latest.json"
@@ -78,6 +81,12 @@ def main() -> None:
     for s in payload["signals"]:
         print(" ", s["alert_message"])
     print(f"Saved: {json_path}, {md_path} & {jdb}")
+
+    if args.telegram:
+        from xau_factory.paper.telegram_alerts import format_telegram_signal_message, send_telegram_message
+        tg_msg = format_telegram_signal_message(payload)
+        resp = send_telegram_message(tg_msg, chat_id=args.telegram_chat_id or None)
+        print(f"[TELEGRAM] ok={resp.get('ok')}")
 
     if args.webhook_url:
         active_alerts = [s["alert_message"] for s in payload["signals"] if s["action"] != "FLAT"]
