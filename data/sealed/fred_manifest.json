@@ -1,0 +1,41 @@
+{
+  "source": "yahoo_finance_daily_macro",
+  "causal_lag_rule": "available_ts_ns = (observation_date + 1 day) at 22:00 UTC",
+  "out_parquet": "data/sealed/fred_macro_causal.parquet",
+  "rows": 5800,
+  "series": {
+    "DTWEXBGS": {
+      "source_symbol": "DX-Y.NYB",
+      "description": "US Dollar Index (DXY) \u2014 Yahoo daily close",
+      "rows": 5795,
+      "min_obs": "2004-01-02",
+      "max_obs": "2026-12-24"
+    },
+    "DGS10": {
+      "source_symbol": "%5ETNX",
+      "description": "US 10Y Treasury Yield \u2014 Yahoo daily close",
+      "rows": 5777,
+      "min_obs": "2004-01-02",
+      "max_obs": "2026-12-24"
+    },
+    "DFF": {
+      "source_symbol": "%5EIRX",
+      "description": "13-Week T-Bill Yield (short-rate proxy) \u2014 Yahoo daily close",
+      "rows": 5777,
+      "min_obs": "2004-01-02",
+      "max_obs": "2026-12-24"
+    },
+    "VIXCLS": {
+      "source_symbol": "%5EVIX",
+      "description": "CBOE Volatility Index (VIX) \u2014 Yahoo daily close",
+      "rows": 5785,
+      "min_obs": "2004-01-02",
+      "max_obs": "2026-12-24"
+    },
+    "DFII10": {
+      "source_symbol": "^TNX - ^IRX",
+      "description": "10Y minus 3M Treasury curve proxy (substitute for TIPS real yield DFII10 while FRED unavailable)",
+      "rows": 5800
+    }
+  }
+}

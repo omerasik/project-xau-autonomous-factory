@@ -1,0 +1,47 @@
+{
+  "symbol": "NSXUSD",
+  "asset_class": "US_Index",
+  "source": "histdata_m1",
+  "base_tf_minutes": 1,
+  "path": "/home/antigravity/project-xau/data/sealed/multi_asset/NSXUSD_m1_utc.parquet",
+  "sha256": "7394f07a6c8f36067d76e68a87b61bfccb6d36a32bfa619aaf89dfef8b8e347f",
+  "size_bytes": 79196874,
+  "total_bars": 5333500,
+  "min_utc": "2010-11-14 23:01:00+00:00",
+  "max_utc": "2026-11-13 21:13:00+00:00",
+  "calendar_years_count": 17,
+  "price_min": 1972.25,
+  "price_max": 31364.919,
+  "strictly_increasing_utc": true,
+  "tz_rule_chosen": "America/New_York_US_DST",
+  "macro_spike_audit": {
+    "jan_winter": {
+      "expected_utc": "13:30",
+      "peak_utc": "14:30",
+      "peak_minus_expected_min": 60,
+      "top5_utc": [
+        "14:30",
+        "15:00",
+        "14:33",
+        "14:32",
+        "14:35"
+      ],
+      "ok": false
+    },
+    "jul_summer": {
+      "expected_utc": "12:30",
+      "peak_utc": "13:30",
+      "peak_minus_expected_min": 60,
+      "top5_utc": [
+        "13:30",
+        "13:31",
+        "13:40",
+        "13:34",
+        "13:32"
+      ],
+      "ok": false
+    }
+  },
+  "est_err_min": 180,
+  "ny_dst_err_min": 120
+}

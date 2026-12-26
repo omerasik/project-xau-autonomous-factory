@@ -1,0 +1,26 @@
+{
+  "timeframe": "4H",
+  "holdout_bars": 4584,
+  "discovery_regime_share_pct": {
+    "RANGE": 14.98,
+    "TREND": 21.46,
+    "MEAN_REVERSION": 5.37,
+    "HIGH_VOL": 11.14,
+    "LOW_VOL": 28.47,
+    "LIQUIDITY_SHOCK": 10.71,
+    "BREAKOUT": 0.24,
+    "REGIME_TRANSITION": 7.62
+  },
+  "current_2024_2026_regime_share_pct": {
+    "RANGE": 15.79,
+    "TREND": 20.92,
+    "MEAN_REVERSION": 4.52,
+    "HIGH_VOL": 14.07,
+    "LOW_VOL": 31.68,
+    "LIQUIDITY_SHOCK": 6.15,
+    "BREAKOUT": 0.41,
+    "REGIME_TRANSITION": 6.46
+  },
+  "holdout_mean_atr_pct": 0.6912,
+  "discovery_mean_atr_pct": 0.5694
+}

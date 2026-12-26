@@ -1,0 +1,13 @@
+{
+  "sample_size": 2000,
+  "elapsed_sec": 231.0,
+  "prior_legacy_miss_rate": 0.859,
+  "new_top5pct_miss_rate": 0.0,
+  "new_top5pct_recall": 1.0,
+  "new_top10pct_recall": 1.0,
+  "new_positive_edge_miss_rate": 0.0,
+  "positive_edge_count": 187,
+  "max_abs_r_diff": 0.0,
+  "pearson_corr": 1.0,
+  "passed_lt_2pct_miss_gate": true
+}

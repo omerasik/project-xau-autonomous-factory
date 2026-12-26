@@ -1,0 +1,47 @@
+{
+  "symbol": "EURUSD",
+  "asset_class": "FX_Major",
+  "source": "histdata_m1",
+  "base_tf_minutes": 1,
+  "path": "/home/antigravity/project-xau/data/sealed/multi_asset/EURUSD_m1_utc.parquet",
+  "sha256": "4e47f56ae8dfa9ccaad2a5a10ebf092bda612bc17f42af57516f69c5ba117c90",
+  "size_bytes": 91138676,
+  "total_bars": 8140785,
+  "min_utc": "2004-01-02 00:00:00+00:00",
+  "max_utc": "2026-11-13 21:58:00+00:00",
+  "calendar_years_count": 23,
+  "price_min": 0.95357,
+  "price_max": 1.6041,
+  "strictly_increasing_utc": true,
+  "tz_rule_chosen": "America/New_York_US_DST",
+  "macro_spike_audit": {
+    "jan_winter": {
+      "expected_utc": "13:30",
+      "peak_utc": "13:30",
+      "peak_minus_expected_min": 0,
+      "top5_utc": [
+        "13:30",
+        "15:00",
+        "13:31",
+        "13:34",
+        "13:32"
+      ],
+      "ok": true
+    },
+    "jul_summer": {
+      "expected_utc": "12:30",
+      "peak_utc": "12:30",
+      "peak_minus_expected_min": 0,
+      "top5_utc": [
+        "12:30",
+        "14:00",
+        "12:31",
+        "12:32",
+        "14:01"
+      ],
+      "ok": true
+    }
+  },
+  "est_err_min": 60,
+  "ny_dst_err_min": 0
+}

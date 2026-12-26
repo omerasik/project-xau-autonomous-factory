@@ -1,0 +1,48 @@
+{
+  "symbol": "AUDJPY",
+  "asset_class": "FX_Carry",
+  "source": "histdata_m1",
+  "base_tf_minutes": 1,
+  "path": "/home/antigravity/project-xau/data/sealed/multi_asset/AUDJPY_m1_utc.parquet",
+  "sha256": "af80729f40848002209a7fcbebbd0e2ff8a8bffe8a709c3a10b2d868ea14f4f0",
+  "size_bytes": 88469149,
+  "total_bars": 7941119,
+  "min_utc": "2004-01-02 00:00:00+00:00",
+  "max_utc": "2026-11-13 21:58:00+00:00",
+  "calendar_years_count": 23,
+  "price_min": 55.08,
+  "price_max": 114.96,
+  "strictly_increasing_utc": true,
+  "tz_rule_chosen": "America/New_York_US_DST",
+  "macro_spike_audit": {
+    "jan_winter": {
+      "expected_utc": "13:30",
+      "peak_utc": "13:30",
+      "peak_minus_expected_min": 0,
+      "top5_utc": [
+        "13:30",
+        "15:00",
+        "13:32",
+        "13:35",
+        "14:30"
+      ],
+      "ok": true
+    },
+    "jul_summer": {
+      "expected_utc": "12:30",
+      "peak_utc": "12:30",
+      "peak_minus_expected_min": 0,
+      "top5_utc": [
+        "12:30",
+        "14:00",
+        "12:31",
+        "14:01",
+        "14:59"
+      ],
+      "ok": true
+    }
+  },
+  "est_err_min": 60,
+  "ny_dst_err_min": 0,
+  "dropped_corrupt_period": "2005-05 (28335 rows dropped: HistData mixed AUDUSD/USDJPY/GBPJPY quotes)"
+}

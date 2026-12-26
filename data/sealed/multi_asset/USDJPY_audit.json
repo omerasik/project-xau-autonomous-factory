@@ -1,0 +1,47 @@
+{
+  "symbol": "USDJPY",
+  "asset_class": "FX_Carry",
+  "source": "histdata_m1",
+  "base_tf_minutes": 1,
+  "path": "/home/antigravity/project-xau/data/sealed/multi_asset/USDJPY_m1_utc.parquet",
+  "sha256": "fdfbabfa7677b8932c2e81ff1c438a4777577234be75f7011c7201cf4c3f271a",
+  "size_bytes": 89624215,
+  "total_bars": 8062026,
+  "min_utc": "2004-01-02 00:00:00+00:00",
+  "max_utc": "2026-11-13 21:58:00+00:00",
+  "calendar_years_count": 23,
+  "price_min": 75.56,
+  "price_max": 163.989,
+  "strictly_increasing_utc": true,
+  "tz_rule_chosen": "America/New_York_US_DST",
+  "macro_spike_audit": {
+    "jan_winter": {
+      "expected_utc": "13:30",
+      "peak_utc": "13:30",
+      "peak_minus_expected_min": 0,
+      "top5_utc": [
+        "13:30",
+        "15:00",
+        "13:32",
+        "13:31",
+        "13:34"
+      ],
+      "ok": true
+    },
+    "jul_summer": {
+      "expected_utc": "12:30",
+      "peak_utc": "12:30",
+      "peak_minus_expected_min": 0,
+      "top5_utc": [
+        "12:30",
+        "14:00",
+        "12:31",
+        "12:32",
+        "14:01"
+      ],
+      "ok": true
+    }
+  },
+  "est_err_min": 60,
+  "ny_dst_err_min": 0
+}

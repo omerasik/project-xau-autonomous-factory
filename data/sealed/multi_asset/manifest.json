@@ -1,0 +1,415 @@
+{
+  "USDJPY": {
+    "symbol": "USDJPY",
+    "asset_class": "FX_Carry",
+    "source": "histdata_m1",
+    "base_tf_minutes": 1,
+    "path": "/home/antigravity/project-xau/data/sealed/multi_asset/USDJPY_m1_utc.parquet",
+    "sha256": "fdfbabfa7677b8932c2e81ff1c438a4777577234be75f7011c7201cf4c3f271a",
+    "size_bytes": 89624215,
+    "total_bars": 8062026,
+    "min_utc": "2004-01-02 00:00:00+00:00",
+    "max_utc": "2026-11-13 21:58:00+00:00",
+    "calendar_years_count": 23,
+    "price_min": 75.56,
+    "price_max": 163.989,
+    "strictly_increasing_utc": true,
+    "tz_rule_chosen": "America/New_York_US_DST",
+    "macro_spike_audit": {
+      "jan_winter": {
+        "expected_utc": "13:30",
+        "peak_utc": "13:30",
+        "peak_minus_expected_min": 0,
+        "top5_utc": [
+          "13:30",
+          "15:00",
+          "13:32",
+          "13:31",
+          "13:34"
+        ],
+        "ok": true
+      },
+      "jul_summer": {
+        "expected_utc": "12:30",
+        "peak_utc": "12:30",
+        "peak_minus_expected_min": 0,
+        "top5_utc": [
+          "12:30",
+          "14:00",
+          "12:31",
+          "12:32",
+          "14:01"
+        ],
+        "ok": true
+      }
+    },
+    "est_err_min": 60,
+    "ny_dst_err_min": 0
+  },
+  "GBPJPY": {
+    "symbol": "GBPJPY",
+    "asset_class": "FX_Carry",
+    "source": "histdata_m1",
+    "base_tf_minutes": 1,
+    "path": "/home/antigravity/project-xau/data/sealed/multi_asset/GBPJPY_m1_utc.parquet",
+    "sha256": "3d2929b935ca697d556a506a265a05d5732e308f0b040fae0bcfb9fea2f574fa",
+    "size_bytes": 95608017,
+    "total_bars": 8366096,
+    "min_utc": "2004-01-02 00:00:00+00:00",
+    "max_utc": "2026-11-13 21:58:00+00:00",
+    "calendar_years_count": 23,
+    "price_min": 116.81,
+    "price_max": 251.18,
+    "strictly_increasing_utc": true,
+    "tz_rule_chosen": "America/New_York_US_DST",
+    "macro_spike_audit": {
+      "jan_winter": {
+        "expected_utc": "13:30",
+        "peak_utc": "13:30",
+        "peak_minus_expected_min": 0,
+        "top5_utc": [
+          "13:30",
+          "15:00",
+          "13:31",
+          "13:32",
+          "14:31"
+        ],
+        "ok": true
+      },
+      "jul_summer": {
+        "expected_utc": "12:30",
+        "peak_utc": "12:30",
+        "peak_minus_expected_min": 0,
+        "top5_utc": [
+          "12:30",
+          "14:00",
+          "14:59",
+          "12:31",
+          "15:00"
+        ],
+        "ok": true
+      }
+    },
+    "est_err_min": 60,
+    "ny_dst_err_min": 0
+  },
+  "AUDJPY": {
+    "symbol": "AUDJPY",
+    "asset_class": "FX_Carry",
+    "source": "histdata_m1",
+    "base_tf_minutes": 1,
+    "path": "/home/antigravity/project-xau/data/sealed/multi_asset/AUDJPY_m1_utc.parquet",
+    "sha256": "af80729f40848002209a7fcbebbd0e2ff8a8bffe8a709c3a10b2d868ea14f4f0",
+    "size_bytes": 88469149,
+    "total_bars": 7941119,
+    "min_utc": "2004-01-02 00:00:00+00:00",
+    "max_utc": "2026-11-13 21:58:00+00:00",
+    "calendar_years_count": 23,
+    "price_min": 55.08,
+    "price_max": 114.96,
+    "strictly_increasing_utc": true,
+    "tz_rule_chosen": "America/New_York_US_DST",
+    "macro_spike_audit": {
+      "jan_winter": {
+        "expected_utc": "13:30",
+        "peak_utc": "13:30",
+        "peak_minus_expected_min": 0,
+        "top5_utc": [
+          "13:30",
+          "15:00",
+          "13:32",
+          "13:35",
+          "14:30"
+        ],
+        "ok": true
+      },
+      "jul_summer": {
+        "expected_utc": "12:30",
+        "peak_utc": "12:30",
+        "peak_minus_expected_min": 0,
+        "top5_utc": [
+          "12:30",
+          "14:00",
+          "12:31",
+          "14:01",
+          "14:59"
+        ],
+        "ok": true
+      }
+    },
+    "est_err_min": 60,
+    "ny_dst_err_min": 0,
+    "dropped_corrupt_period": "2005-05 (28335 rows dropped: HistData mixed AUDUSD/USDJPY/GBPJPY quotes)"
+  },
+  "EURUSD": {
+    "symbol": "EURUSD",
+    "asset_class": "FX_Major",
+    "source": "histdata_m1",
+    "base_tf_minutes": 1,
+    "path": "/home/antigravity/project-xau/data/sealed/multi_asset/EURUSD_m1_utc.parquet",
+    "sha256": "4e47f56ae8dfa9ccaad2a5a10ebf092bda612bc17f42af57516f69c5ba117c90",
+    "size_bytes": 91138676,
+    "total_bars": 8140785,
+    "min_utc": "2004-01-02 00:00:00+00:00",
+    "max_utc": "2026-11-13 21:58:00+00:00",
+    "calendar_years_count": 23,
+    "price_min": 0.95357,
+    "price_max": 1.6041,
+    "strictly_increasing_utc": true,
+    "tz_rule_chosen": "America/New_York_US_DST",
+    "macro_spike_audit": {
+      "jan_winter": {
+        "expected_utc": "13:30",
+        "peak_utc": "13:30",
+        "peak_minus_expected_min": 0,
+        "top5_utc": [
+          "13:30",
+          "15:00",
+          "13:31",
+          "13:34",
+          "13:32"
+        ],
+        "ok": true
+      },
+      "jul_summer": {
+        "expected_utc": "12:30",
+        "peak_utc": "12:30",
+        "peak_minus_expected_min": 0,
+        "top5_utc": [
+          "12:30",
+          "14:00",
+          "12:31",
+          "12:32",
+          "14:01"
+        ],
+        "ok": true
+      }
+    },
+    "est_err_min": 60,
+    "ny_dst_err_min": 0
+  },
+  "USDCAD": {
+    "symbol": "USDCAD",
+    "asset_class": "FX_Major",
+    "source": "histdata_m1",
+    "base_tf_minutes": 1,
+    "path": "/home/antigravity/project-xau/data/sealed/multi_asset/USDCAD_m1_utc.parquet",
+    "sha256": "cccd84c34b52edf09f03ccbc38dab26da5141fae001df95ecbe4e0f0cef337e7",
+    "size_bytes": 85033331,
+    "total_bars": 7640997,
+    "min_utc": "2004-01-02 00:01:00+00:00",
+    "max_utc": "2026-11-13 21:58:00+00:00",
+    "calendar_years_count": 23,
+    "price_min": 0.906,
+    "price_max": 1.47926,
+    "strictly_increasing_utc": true,
+    "tz_rule_chosen": "America/New_York_US_DST",
+    "macro_spike_audit": {
+      "jan_winter": {
+        "expected_utc": "13:30",
+        "peak_utc": "13:30",
+        "peak_minus_expected_min": 0,
+        "top5_utc": [
+          "13:30",
+          "13:32",
+          "15:00",
+          "14:59",
+          "13:31"
+        ],
+        "ok": true
+      },
+      "jul_summer": {
+        "expected_utc": "12:30",
+        "peak_utc": "12:30",
+        "peak_minus_expected_min": 0,
+        "top5_utc": [
+          "12:30",
+          "14:00",
+          "12:32",
+          "14:01",
+          "14:59"
+        ],
+        "ok": true
+      }
+    },
+    "est_err_min": 60,
+    "ny_dst_err_min": 0
+  },
+  "SPXUSD": {
+    "symbol": "SPXUSD",
+    "asset_class": "US_Index",
+    "source": "histdata_m1",
+    "base_tf_minutes": 1,
+    "path": "/home/antigravity/project-xau/data/sealed/multi_asset/SPXUSD_m1_utc.parquet",
+    "sha256": "6ccbfc9457ea705699adb0193b46cd42dc3d11ef0e55087a796caa858545f8d2",
+    "size_bytes": 62723750,
+    "total_bars": 4698611,
+    "min_utc": "2010-11-14 23:00:00+00:00",
+    "max_utc": "2026-11-13 21:13:00+00:00",
+    "calendar_years_count": 17,
+    "price_min": 1068.0,
+    "price_max": 7844.518,
+    "strictly_increasing_utc": true,
+    "tz_rule_chosen": "America/New_York_US_DST",
+    "macro_spike_audit": {
+      "jan_winter": {
+        "expected_utc": "13:30",
+        "peak_utc": "14:31",
+        "peak_minus_expected_min": 61,
+        "top5_utc": [
+          "14:31",
+          "14:30",
+          "15:00",
+          "14:40",
+          "14:34"
+        ],
+        "ok": false
+      },
+      "jul_summer": {
+        "expected_utc": "12:30",
+        "peak_utc": "13:30",
+        "peak_minus_expected_min": 60,
+        "top5_utc": [
+          "13:30",
+          "12:30",
+          "14:00",
+          "13:31",
+          "14:01"
+        ],
+        "ok": false
+      }
+    },
+    "est_err_min": 181,
+    "ny_dst_err_min": 121
+  },
+  "NSXUSD": {
+    "symbol": "NSXUSD",
+    "asset_class": "US_Index",
+    "source": "histdata_m1",
+    "base_tf_minutes": 1,
+    "path": "/home/antigravity/project-xau/data/sealed/multi_asset/NSXUSD_m1_utc.parquet",
+    "sha256": "7394f07a6c8f36067d76e68a87b61bfccb6d36a32bfa619aaf89dfef8b8e347f",
+    "size_bytes": 79196874,
+    "total_bars": 5333500,
+    "min_utc": "2010-11-14 23:01:00+00:00",
+    "max_utc": "2026-11-13 21:13:00+00:00",
+    "calendar_years_count": 17,
+    "price_min": 1972.25,
+    "price_max": 31364.919,
+    "strictly_increasing_utc": true,
+    "tz_rule_chosen": "America/New_York_US_DST",
+    "macro_spike_audit": {
+      "jan_winter": {
+        "expected_utc": "13:30",
+        "peak_utc": "14:30",
+        "peak_minus_expected_min": 60,
+        "top5_utc": [
+          "14:30",
+          "15:00",
+          "14:33",
+          "14:32",
+          "14:35"
+        ],
+        "ok": false
+      },
+      "jul_summer": {
+        "expected_utc": "12:30",
+        "peak_utc": "13:30",
+        "peak_minus_expected_min": 60,
+        "top5_utc": [
+          "13:30",
+          "13:31",
+          "13:40",
+          "13:34",
+          "13:32"
+        ],
+        "ok": false
+      }
+    },
+    "est_err_min": 180,
+    "ny_dst_err_min": 120
+  },
+  "BCOUSD": {
+    "symbol": "BCOUSD",
+    "asset_class": "Energy",
+    "source": "histdata_m1",
+    "base_tf_minutes": 1,
+    "path": "/home/antigravity/project-xau/data/sealed/multi_asset/BCOUSD_m1_utc.parquet",
+    "sha256": "f23669ee56e7686e912017fac60f77ae548a23650978d64f340fa22ece9ca4d5",
+    "size_bytes": 55105232,
+    "total_bars": 4851742,
+    "min_utc": "2010-11-15 01:15:00+00:00",
+    "max_utc": "2026-11-13 21:58:00+00:00",
+    "calendar_years_count": 17,
+    "price_min": 15.965,
+    "price_max": 133.102,
+    "strictly_increasing_utc": true,
+    "tz_rule_chosen": "America/New_York_US_DST",
+    "macro_spike_audit": {
+      "jan_winter": {
+        "expected_utc": "13:30",
+        "peak_utc": "14:00",
+        "peak_minus_expected_min": 30,
+        "top5_utc": [
+          "14:00",
+          "14:01",
+          "15:00",
+          "14:30",
+          "14:33"
+        ],
+        "ok": false
+      },
+      "jul_summer": {
+        "expected_utc": "12:30",
+        "peak_utc": "13:00",
+        "peak_minus_expected_min": 30,
+        "top5_utc": [
+          "13:00",
+          "14:30",
+          "13:01",
+          "14:31",
+          "14:00"
+        ],
+        "ok": false
+      }
+    },
+    "est_err_min": 120,
+    "ny_dst_err_min": 60
+  },
+  "BTCUSDT": {
+    "symbol": "BTCUSDT",
+    "asset_class": "Crypto",
+    "source": "binance_15m",
+    "base_tf_minutes": 15,
+    "path": "/home/antigravity/project-xau/data/sealed/multi_asset/BTCUSDT_15m_utc.parquet",
+    "sha256": "f551106fb2215e486fb7078d9c232d25f4875cdc2a9d016d674d4a7885827dc3",
+    "size_bytes": 9745883,
+    "total_bars": 327535,
+    "min_utc": "2017-08-17 04:00:00+00:00",
+    "max_utc": "2026-12-25 20:45:00+00:00",
+    "calendar_years_count": 10,
+    "price_min": 2817.0,
+    "price_max": 126199.63,
+    "strictly_increasing_utc": true,
+    "tz_rule_chosen": "NATIVE_UTC_BINANCE",
+    "elapsed_sec": 106.39
+  },
+  "ETHUSDT": {
+    "symbol": "ETHUSDT",
+    "asset_class": "Crypto",
+    "source": "binance_15m",
+    "base_tf_minutes": 15,
+    "path": "/home/antigravity/project-xau/data/sealed/multi_asset/ETHUSDT_15m_utc.parquet",
+    "sha256": "72a7b3d0cb8dd26b1be8ba7cc59f5e7c5cfe571164511adf37fe867300699cb0",
+    "size_bytes": 8524297,
+    "total_bars": 327535,
+    "min_utc": "2017-08-17 04:00:00+00:00",
+    "max_utc": "2026-12-25 20:45:00+00:00",
+    "calendar_years_count": 10,
+    "price_min": 81.79,
+    "price_max": 4956.78,
+    "strictly_increasing_utc": true,
+    "tz_rule_chosen": "NATIVE_UTC_BINANCE",
+    "elapsed_sec": 100.61
+  }
+}

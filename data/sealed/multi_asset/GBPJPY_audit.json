@@ -1,0 +1,47 @@
+{
+  "symbol": "GBPJPY",
+  "asset_class": "FX_Carry",
+  "source": "histdata_m1",
+  "base_tf_minutes": 1,
+  "path": "/home/antigravity/project-xau/data/sealed/multi_asset/GBPJPY_m1_utc.parquet",
+  "sha256": "3d2929b935ca697d556a506a265a05d5732e308f0b040fae0bcfb9fea2f574fa",
+  "size_bytes": 95608017,
+  "total_bars": 8366096,
+  "min_utc": "2004-01-02 00:00:00+00:00",
+  "max_utc": "2026-11-13 21:58:00+00:00",
+  "calendar_years_count": 23,
+  "price_min": 116.81,
+  "price_max": 251.18,
+  "strictly_increasing_utc": true,
+  "tz_rule_chosen": "America/New_York_US_DST",
+  "macro_spike_audit": {
+    "jan_winter": {
+      "expected_utc": "13:30",
+      "peak_utc": "13:30",
+      "peak_minus_expected_min": 0,
+      "top5_utc": [
+        "13:30",
+        "15:00",
+        "13:31",
+        "13:32",
+        "14:31"
+      ],
+      "ok": true
+    },
+    "jul_summer": {
+      "expected_utc": "12:30",
+      "peak_utc": "12:30",
+      "peak_minus_expected_min": 0,
+      "top5_utc": [
+        "12:30",
+        "14:00",
+        "14:59",
+        "12:31",
+        "15:00"
+      ],
+      "ok": true
+    }
+  },
+  "est_err_min": 60,
+  "ny_dst_err_min": 0
+}

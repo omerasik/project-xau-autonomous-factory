@@ -1,0 +1,47 @@
+{
+  "symbol": "SPXUSD",
+  "asset_class": "US_Index",
+  "source": "histdata_m1",
+  "base_tf_minutes": 1,
+  "path": "/home/antigravity/project-xau/data/sealed/multi_asset/SPXUSD_m1_utc.parquet",
+  "sha256": "6ccbfc9457ea705699adb0193b46cd42dc3d11ef0e55087a796caa858545f8d2",
+  "size_bytes": 62723750,
+  "total_bars": 4698611,
+  "min_utc": "2010-11-14 23:00:00+00:00",
+  "max_utc": "2026-11-13 21:13:00+00:00",
+  "calendar_years_count": 17,
+  "price_min": 1068.0,
+  "price_max": 7844.518,
+  "strictly_increasing_utc": true,
+  "tz_rule_chosen": "America/New_York_US_DST",
+  "macro_spike_audit": {
+    "jan_winter": {
+      "expected_utc": "13:30",
+      "peak_utc": "14:31",
+      "peak_minus_expected_min": 61,
+      "top5_utc": [
+        "14:31",
+        "14:30",
+        "15:00",
+        "14:40",
+        "14:34"
+      ],
+      "ok": false
+    },
+    "jul_summer": {
+      "expected_utc": "12:30",
+      "peak_utc": "13:30",
+      "peak_minus_expected_min": 60,
+      "top5_utc": [
+        "13:30",
+        "12:30",
+        "14:00",
+        "13:31",
+        "14:01"
+      ],
+      "ok": false
+    }
+  },
+  "est_err_min": 181,
+  "ny_dst_err_min": 121
+}

@@ -1,0 +1,58 @@
+# PROJECT XAU — Autonomous Multi-Asset Strategy Factory & Causal Adaptive Engine
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/omerasik/project-xau-autonomous-factory/blob/main/colab/PROJECT_XAU_GPU_Colab.ipynb)
+
+Institutional quantitative trading research platform combining **Exact Decimal / C AVX-512+OMP / Rust / FP32 CUDA-CuPy** simulation engines, **25 timeframes (`1m..12m` micro-scalp + `15m..1D` swing)**, **11 real multi-asset datasets (`2004–2026`)**, **2D parameter plateau selection**, and **strictly causal self-adapting regime & EXP3 meta-routers**.
+
+## Research Architecture & Phases
+- **Phase 1 (XAU/USD v1)**: 23-year HistData + HuggingFace ZombitX64 M1 UTC (`7.20M` bars), empirical US NFP/CPI timezone audit, 19 timeframes, `12,044,701` clean exact backtests (`5,245,656` quarantined from pre-fix `ORDER_LIMIT` phantom-fill bug), Exact Decimal reconciliation (`< 1e-6`), honest `REJECTED_RESEARCH_ONLY` verdict.
+- **Phase 2 (Multi-Asset v2)**: Expanded to **11 real assets across 5 classes** (`XAUUSD`, `USDJPY`, `GBPJPY`, `AUDJPY`, `EURUSD`, `USDCAD`, `SPXUSD`, `NSXUSD`, `BCOUSD`, `BTCUSDT`, `ETHUSDT`), `64,410,617` cumulative exact backtests, rolling FTMO/FundedNext challenge simulation (`PBO(long)=0.9286` exposed argmax overfitting).
+- **Phase 3 (Self-Evolving Plateau + Causal Adaptive Routers + Scalp `2m..12m` + Colab GPU v3)**:
+  - **25 Timeframes**: `1m..12m` micro-scalp + `15m..1D` intraday/swing (`ALL_TIMEFRAMES` / `ALL_25_TIMEFRAMES`).
+  - **2D `(SL x Exit)` Plateau Selector**: Rejects isolated needle spikes; enforces `>=75%` positive `3x3` neighborhood stability & multi-era consistency strictly inside Discovery (`<= 2021-12-31 UTC`).
+  - **Causal Adaptive Intelligence**: 8-regime composite classifier, Discovery-only regime bleed masking, online shadow expectancy gate, multi-asset Mixture-of-Experts specialist router, and day-by-day `EXP3` multiplicative-weight + realized-vol targeting allocator (zero artificial daily loss clipping).
+  - **Google Colab FP32 GPU v3 Package**: [`colab/PROJECT_XAU_GPU_Colab.ipynb`](colab/PROJECT_XAU_GPU_Colab.ipynb) + [`colab/project_xau_gpu_factory.py`](colab/project_xau_gpu_factory.py).
+
+## Google Colab FP32 GPU v3 (1B → 10B → 100B+ Scale)
+Click the **Open In Colab** badge above to run on T4 / L4 / A100 GPUs with **zero manual data upload**:
+
+1. **Cell 1 (Bootstrap & GPU Setup)**: Mounts Google Drive, installs dependencies (`cupy-cuda12x`, `pyarrow`, `numba`, `scipy`, etc.), and clones/pulls `https://github.com/omerasik/project-xau-autonomous-factory.git`.
+2. **Cell 2 (Seamless 11-Asset Auto-Download + Drive Cache)**: Automatically restores from Google Drive or downloads **BOTH** `XAUUSD` (`scripts/build_sealed_dataset.py` or HistData-only fast fallback) **AND** all 10 multi-asset datasets (`crypto`, `fx_carry`, `fx_major`, `indices_oil`, with automatic `data-api.binance.vision` fallback if `api.binance.com` is geo-restricted on US Colab IPs), syncing Parquets + audit manifests back to Drive.
+3. **Cell 3 (FP32 2D-Plateau GPU Sweep — Discovery `<= 2021-12-31 UTC` ONLY)**: Runs `xau_fp32_prop_sweep_kernel` (jump-table-invariant Welford daily Sharpe + 2D `3x3` plateau filter + Drive SQLite checkpoint/resume) across configurable profiles:
+   - `'quick_demo'` (default smoke sweep)
+   - `'scalp_2m_12m'` (9 M1-native assets × `2m..12m`, 99 targets)
+   - `'swing_30m_1d'` (all 11 assets × `30m..1D`, 110 targets)
+   - `'all_11_25tf_1b_100b'` (all 11 assets × all valid 25 TFs, 251 targets — scales smoothly to `1B–100B` trials across resumable Colab sessions)
+4. **Cell 4 (In-Colab CPU Exact Decimal Parity + Discovery Causal EXP3/Regime Audit)**: Reloads saved Drive plateau hits (`phase3_colab_plateau_hits.json`), runs 50-digit CPU `Exact Decimal` parity reconciliation, Discovery-only causal 8-regime bleed diagnostics, online shadow expectancy gating, and causal `EXP3` portfolio summary — keeping `2022–2026` OOS/Holdout strictly untouched.
+
+### Scientific DSR Lucky-Max-Sharpe Warning (Bailey & López de Prado)
+| Cumulative Trials (`N`) | Null Lucky Max Sharpe (18y FX/Gold) | Null Lucky Max Sharpe (5y Discovery Crypto) |
+|---:|---:|---:|
+| `1,000,000` (1M) | `1.123` | `2.131` |
+| `1,000,000,000` (1B) | `1.416` | `2.686` |
+| `10,000,000,000` (10B) | `1.501` | `2.848` |
+| `100,000,000,000` (100B) | `1.582` | `3.002` |
+
+## Quick Start (Local)
+```bash
+# 1. Install environment
+python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
+
+# 2. Rebuild sealed market datasets locally (large Parquets are gitignored)
+.venv/bin/python -u scripts/build_sealed_dataset.py
+.venv/bin/python -u scripts/build_multi_asset_datasets.py --group all
+
+# 3. Run full test suite & Colab FP32 CPU self-test
+.venv/bin/pytest -v
+.venv/bin/python colab/project_xau_gpu_factory.py --self-test
+```
+
+## Repository Layout
+- `xau_factory/` — Core engines (Exact Decimal, C AVX-512+OMP, Rust, Numba), data ingestion & timezone audits, causal features/regimes, plateau selector, adaptive routers, validation suite, PineScript v5 exporter, paper runner.
+- `native/` — C (`xau_sim.c`) and Rust (`rust_engine/src/lib.rs`) native simulation kernels (compiled binaries ignored by `.gitignore`).
+- `colab/` — Google Colab FP32 GPU v3 factory (`project_xau_gpu_factory.py`) and self-bootstrapping notebook (`PROJECT_XAU_GPU_Colab.ipynb`).
+- `scripts/` — End-to-end dataset builders, sweeps, evolution, and validation pipelines.
+- `tests/` — Causality, engine reconciliation, portfolio, adaptive router, and scientific validation test suite.
+- `deliverables/` — Audit reports, charts, JSON summaries, and exported strategy specifications.
+
+> **Safety & Scientific Notice**: Strictly `PAPER_ONLY`. Never submits live orders. Always audit high-trial GPU discoveries against `Exact Decimal`, `CPCV PBO <= 0.30`, `DSR(true cumulative N)`, and fresh forward paper trading before risking challenge fees or real capital.

@@ -1,0 +1,47 @@
+{
+  "symbol": "USDCAD",
+  "asset_class": "FX_Major",
+  "source": "histdata_m1",
+  "base_tf_minutes": 1,
+  "path": "/home/antigravity/project-xau/data/sealed/multi_asset/USDCAD_m1_utc.parquet",
+  "sha256": "cccd84c34b52edf09f03ccbc38dab26da5141fae001df95ecbe4e0f0cef337e7",
+  "size_bytes": 85033331,
+  "total_bars": 7640997,
+  "min_utc": "2004-01-02 00:01:00+00:00",
+  "max_utc": "2026-11-13 21:58:00+00:00",
+  "calendar_years_count": 23,
+  "price_min": 0.906,
+  "price_max": 1.47926,
+  "strictly_increasing_utc": true,
+  "tz_rule_chosen": "America/New_York_US_DST",
+  "macro_spike_audit": {
+    "jan_winter": {
+      "expected_utc": "13:30",
+      "peak_utc": "13:30",
+      "peak_minus_expected_min": 0,
+      "top5_utc": [
+        "13:30",
+        "13:32",
+        "15:00",
+        "14:59",
+        "13:31"
+      ],
+      "ok": true
+    },
+    "jul_summer": {
+      "expected_utc": "12:30",
+      "peak_utc": "12:30",
+      "peak_minus_expected_min": 0,
+      "top5_utc": [
+        "12:30",
+        "14:00",
+        "12:32",
+        "14:01",
+        "14:59"
+      ],
+      "ok": true
+    }
+  },
+  "est_err_min": 60,
+  "ny_dst_err_min": 0
+}

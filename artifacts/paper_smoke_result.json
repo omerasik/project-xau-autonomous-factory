@@ -1,0 +1,8 @@
+{
+  "mode": "PAPER_ONLY",
+  "genome_id": "79ac1335fb0c6e06",
+  "n_trades": 6,
+  "total_net_r": 25.6421,
+  "final_equity": 124239.36,
+  "journal_db": "/home/antigravity/project-xau/artifacts/paper_smoke.sqlite"
+}

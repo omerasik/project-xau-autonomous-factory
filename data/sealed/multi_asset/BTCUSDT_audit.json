@@ -1,0 +1,18 @@
+{
+  "symbol": "BTCUSDT",
+  "asset_class": "Crypto",
+  "source": "binance_15m",
+  "base_tf_minutes": 15,
+  "path": "/home/antigravity/project-xau/data/sealed/multi_asset/BTCUSDT_15m_utc.parquet",
+  "sha256": "f551106fb2215e486fb7078d9c232d25f4875cdc2a9d016d674d4a7885827dc3",
+  "size_bytes": 9745883,
+  "total_bars": 327535,
+  "min_utc": "2017-08-17 04:00:00+00:00",
+  "max_utc": "2026-12-25 20:45:00+00:00",
+  "calendar_years_count": 10,
+  "price_min": 2817.0,
+  "price_max": 126199.63,
+  "strictly_increasing_utc": true,
+  "tz_rule_chosen": "NATIVE_UTC_BINANCE",
+  "elapsed_sec": 106.39
+}

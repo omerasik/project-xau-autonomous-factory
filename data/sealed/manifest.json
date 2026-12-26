@@ -1,0 +1,15 @@
+{
+  "dataset_id": "xauusd-m1-utc-sealed-v1",
+  "path": "/home/antigravity/project-xau/data/sealed/xauusd_m1_utc.parquet",
+  "sha256": "b861b80eaf1665e3e9e05abf1909ffe0b336aada780542a242562ecb6fe72dcd",
+  "size_bytes": 130919873,
+  "total_bars": 7198074,
+  "min_utc": "2004-06-11 04:18:00+00:00",
+  "max_utc": "2026-11-13 21:58:00+00:00",
+  "calendar_years_count": 23,
+  "spliced_hf_pre2009": true,
+  "volume_coverage_pct": 90.1,
+  "price_min": 381.1,
+  "price_max": 5596.805,
+  "strictly_increasing_utc": true
+}

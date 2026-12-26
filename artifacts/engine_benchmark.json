@@ -1,0 +1,65 @@
+{
+  "data_source": "sealed_real_xauusd",
+  "timeframes": {
+    "1H": {
+      "bars": 132093,
+      "configs": 2048,
+      "python_decimal": {
+        "sec_per_bt": 1.0931,
+        "bt_per_sec": 0.91,
+        "bar_evals_per_sec": 120847.0
+      },
+      "numba_parallel": {
+        "elapsed_sec": 0.4153,
+        "bt_per_sec": 4931.3,
+        "bar_evals_per_sec": 651386303.0
+      },
+      "c_avx512_omp": {
+        "elapsed_sec": 0.4136,
+        "bt_per_sec": 4951.8,
+        "bar_evals_per_sec": 654094087.0
+      },
+      "c_compact_bar_omp": {
+        "elapsed_sec": 0.4518,
+        "bt_per_sec": 4533.3,
+        "bar_evals_per_sec": 598818676.0
+      },
+      "rust_std_threads": {
+        "elapsed_sec": 0.6124,
+        "bt_per_sec": 3344.4,
+        "bar_evals_per_sec": 441777282.0
+      },
+      "fastest_backend": "c_avx512_omp"
+    },
+    "15m": {
+      "bars": 521009,
+      "configs": 2048,
+      "python_decimal": {
+        "sec_per_bt": 3.8571,
+        "bt_per_sec": 0.26,
+        "bar_evals_per_sec": 135077.0
+      },
+      "numba_parallel": {
+        "elapsed_sec": 1.9344,
+        "bt_per_sec": 1058.7,
+        "bar_evals_per_sec": 551614228.0
+      },
+      "c_avx512_omp": {
+        "elapsed_sec": 1.7361,
+        "bt_per_sec": 1179.6,
+        "bar_evals_per_sec": 614594406.0
+      },
+      "c_compact_bar_omp": {
+        "elapsed_sec": 1.9815,
+        "bt_per_sec": 1033.6,
+        "bar_evals_per_sec": 538507444.0
+      },
+      "rust_std_threads": {
+        "elapsed_sec": 2.8495,
+        "bt_per_sec": 718.7,
+        "bar_evals_per_sec": 374457588.0
+      },
+      "fastest_backend": "c_avx512_omp"
+    }
+  }
+}

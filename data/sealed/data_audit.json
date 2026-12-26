@@ -1,0 +1,107 @@
+{
+  "histdata_us_macro_spike_audit": {
+    "jan_winter": {
+      "expected_utc": "13:30",
+      "peak_utc": "13:30",
+      "peak_minus_expected_min": 0,
+      "top5_utc": [
+        "13:30",
+        "15:00",
+        "13:20",
+        "13:31",
+        "14:30"
+      ],
+      "ok": true
+    },
+    "jul_summer": {
+      "expected_utc": "12:30",
+      "peak_utc": "12:30",
+      "peak_minus_expected_min": 0,
+      "top5_utc": [
+        "12:30",
+        "14:00",
+        "12:20",
+        "12:31",
+        "13:00"
+      ],
+      "ok": true
+    }
+  },
+  "hf_timezone_audit": {
+    "probes": {
+      "2012_jan": {
+        "offset_hf_minus_utc_hours": 2,
+        "return_corr": 0.960996,
+        "median_abs_diff_pct": 0.003606
+      },
+      "2012_jul": {
+        "offset_hf_minus_utc_hours": 3,
+        "return_corr": 0.949824,
+        "median_abs_diff_pct": 0.00373
+      },
+      "2018_jan": {
+        "offset_hf_minus_utc_hours": 2,
+        "return_corr": 0.980346,
+        "median_abs_diff_pct": 0.003728
+      },
+      "2018_jul": {
+        "offset_hf_minus_utc_hours": 3,
+        "return_corr": 0.985353,
+        "median_abs_diff_pct": 0.003254
+      },
+      "2023_jan": {
+        "offset_hf_minus_utc_hours": 2,
+        "return_corr": 0.989439,
+        "median_abs_diff_pct": 0.0063
+      },
+      "2023_jul": {
+        "offset_hf_minus_utc_hours": 3,
+        "return_corr": 0.820758,
+        "median_abs_diff_pct": 0.005393
+      }
+    },
+    "winter_offset_hours": 2,
+    "summer_offset_hours": 3,
+    "detected_rule": "EET_EEST"
+  },
+  "hf_histdata_overlap": {
+    "overlap_bars": 5511499,
+    "median_abs_diff_pct": 0.005066,
+    "p95_abs_diff_pct": 0.150404,
+    "adjacent_1m_return_corr": 0.79607
+  },
+  "spliced_hf_pre2009": true,
+  "cleaning": {
+    "rows_in": 7198074,
+    "duplicates_dropped": 0,
+    "bad_ohlc_dropped": 0,
+    "single_bar_glitches_dropped": 0,
+    "sample_glitch_timestamps": [],
+    "rows_out": 7198074
+  },
+  "bars_per_year": {
+    "2004": 79588,
+    "2005": 140683,
+    "2006": 166248,
+    "2007": 241895,
+    "2008": 315462,
+    "2009": 340537,
+    "2010": 346196,
+    "2011": 352266,
+    "2012": 354797,
+    "2013": 355160,
+    "2014": 351606,
+    "2015": 351666,
+    "2016": 353415,
+    "2017": 352360,
+    "2018": 353778,
+    "2019": 352628,
+    "2020": 354291,
+    "2021": 353386,
+    "2022": 354568,
+    "2023": 308752,
+    "2024": 355592,
+    "2025": 353951,
+    "2026": 309249
+  }
+}

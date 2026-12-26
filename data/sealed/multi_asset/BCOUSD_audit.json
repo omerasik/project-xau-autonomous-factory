@@ -1,0 +1,47 @@
+{
+  "symbol": "BCOUSD",
+  "asset_class": "Energy",
+  "source": "histdata_m1",
+  "base_tf_minutes": 1,
+  "path": "/home/antigravity/project-xau/data/sealed/multi_asset/BCOUSD_m1_utc.parquet",
+  "sha256": "f23669ee56e7686e912017fac60f77ae548a23650978d64f340fa22ece9ca4d5",
+  "size_bytes": 55105232,
+  "total_bars": 4851742,
+  "min_utc": "2010-11-15 01:15:00+00:00",
+  "max_utc": "2026-11-13 21:58:00+00:00",
+  "calendar_years_count": 17,
+  "price_min": 15.965,
+  "price_max": 133.102,
+  "strictly_increasing_utc": true,
+  "tz_rule_chosen": "America/New_York_US_DST",
+  "macro_spike_audit": {
+    "jan_winter": {
+      "expected_utc": "13:30",
+      "peak_utc": "14:00",
+      "peak_minus_expected_min": 30,
+      "top5_utc": [
+        "14:00",
+        "14:01",
+        "15:00",
+        "14:30",
+        "14:33"
+      ],
+      "ok": false
+    },
+    "jul_summer": {
+      "expected_utc": "12:30",
+      "peak_utc": "13:00",
+      "peak_minus_expected_min": 30,
+      "top5_utc": [
+        "13:00",
+        "14:30",
+        "13:01",
+        "14:31",
+        "14:00"
+      ],
+      "ok": false
+    }
+  },
+  "est_err_min": 120,
+  "ny_dst_err_min": 60
+}

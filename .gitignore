@@ -1,0 +1,40 @@
+# Python virtualenvs & caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Native compiled binaries & Rust build target
+*.so
+*.o
+*.a
+*.dylib
+*.dll
+native/rust_engine/target/
+
+# Large raw/sealed market datasets & download artifacts (re-fetched via scripts / Colab Cell 2)
+data/raw/
+*.parquet
+*.zip
+*.tar.gz
+*.jsonl
+*.part
+
+# SQLite checkpoint/ledger databases & runtime logs
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
+*.db
+*.log
+.DS_Store

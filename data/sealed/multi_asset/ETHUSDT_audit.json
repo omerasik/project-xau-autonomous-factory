@@ -1,0 +1,18 @@
+{
+  "symbol": "ETHUSDT",
+  "asset_class": "Crypto",
+  "source": "binance_15m",
+  "base_tf_minutes": 15,
+  "path": "/home/antigravity/project-xau/data/sealed/multi_asset/ETHUSDT_15m_utc.parquet",
+  "sha256": "72a7b3d0cb8dd26b1be8ba7cc59f5e7c5cfe571164511adf37fe867300699cb0",
+  "size_bytes": 8524297,
+  "total_bars": 327535,
+  "min_utc": "2017-08-17 04:00:00+00:00",
+  "max_utc": "2026-12-25 20:45:00+00:00",
+  "calendar_years_count": 10,
+  "price_min": 81.79,
+  "price_max": 4956.78,
+  "strictly_increasing_utc": true,
+  "tz_rule_chosen": "NATIVE_UTC_BINANCE",
+  "elapsed_sec": 100.61
+}
