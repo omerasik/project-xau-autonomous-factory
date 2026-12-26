@@ -18,6 +18,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Project XAU Dynamic Live Signal & Alert Scanner (PAPER_ONLY)")
     ap.add_argument("--capital", type=float, default=100_000.0, help="Account capital in USD (default 100000)")
     ap.add_argument("--webhook-url", type=str, default="", help="Optional JSON webhook URL (Discord/Telegram relay)")
+    ap.add_argument("--journal-db", type=str, default="artifacts/paper_autonomous_journal.sqlite", help="SQLite PAPER_ONLY signal journal")
     args = ap.parse_args()
 
     payload = generate_phase8_live_signals(ROOT, capital_usd=args.capital)
@@ -29,6 +30,26 @@ def main() -> None:
     json_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
     st = payload["portfolio_state"]
+    import sqlite3
+    jdb = ROOT / args.journal_db
+    jdb.parent.mkdir(parents=True, exist_ok=True)
+    with sqlite3.connect(str(jdb)) as conn:
+        conn.execute(
+            "CREATE TABLE IF NOT EXISTS autonomous_signal_log ("
+            "id INTEGER PRIMARY KEY AUTOINCREMENT, ts_utc TEXT, mode TEXT, macro_regime TEXT, "
+            "scale REAL, sleeve_id TEXT, symbol TEXT, timeframe TEXT, action TEXT, "
+            "entry_ref REAL, stop_loss REAL, take_profit REAL, risk_usd REAL, units REAL)"
+        )
+        for s in payload["signals"]:
+            if s["action"] != "FLAT":
+                conn.execute(
+                    "INSERT INTO autonomous_signal_log (ts_utc, mode, macro_regime, scale, sleeve_id, symbol, timeframe, action, entry_ref, stop_loss, take_profit, risk_usd, units) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    (payload["generated_utc"], "PAPER_ONLY", st["macro_regime"], st["portfolio_scale"],
+                     s["sleeve_id"], s["symbol"], s["timeframe"], s["action"], s["entry_ref_price"],
+                     s["stop_loss_price"], s["take_profit_price"], s["dynamic_risk_usd"], s["position_units"]),
+                )
+
     lines = [
         "# PROJECT XAU — Dinamik Canlı Sinyal & Emir Kartı (`PAPER_ONLY`)",
         "",
@@ -56,7 +77,7 @@ def main() -> None:
     print(f"=== PAPER_ONLY LIVE SIGNAL SCANNER ({st['macro_regime']} | scale={st['portfolio_scale']}x) ===")
     for s in payload["signals"]:
         print(" ", s["alert_message"])
-    print(f"Saved: {json_path} & {md_path}")
+    print(f"Saved: {json_path}, {md_path} & {jdb}")
 
     if args.webhook_url:
         active_alerts = [s["alert_message"] for s in payload["signals"] if s["action"] != "FLAT"]
