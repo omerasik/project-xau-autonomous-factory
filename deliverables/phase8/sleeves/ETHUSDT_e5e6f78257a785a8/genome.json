@@ -1,0 +1,71 @@
+{
+  "adaptation_model": {
+    "enabled": false
+  },
+  "confirmation_filters": [
+    {
+      "enabled": true,
+      "kind": "htf_trend_align",
+      "tf": "1D"
+    }
+  ],
+  "entry_model": {
+    "family": "multi_horizon_hurst_switch",
+    "threshold": 0.9
+  },
+  "exit_model": {
+    "be_enabled": false,
+    "be_offset_r": 0.0,
+    "be_on_partial": false,
+    "be_trigger_r": 0.0,
+    "max_hold_bars": 0,
+    "partial_enabled": false,
+    "partial_tp_frac": 0.0,
+    "partial_tp_r": 0.0,
+    "time_enabled": false,
+    "trail_enabled": true,
+    "trail_mult": 3.0,
+    "trail_start_r": 0.5,
+    "use_regime_exit": false,
+    "use_signal_exit": false
+  },
+  "genome_id": "e5e6f78257a785a8",
+  "long_conditions": {
+    "enabled": true
+  },
+  "market_regime": {
+    "enabled": false
+  },
+  "math_features": {},
+  "position_management": {
+    "cooldown_bars": 0,
+    "order_offset_atr": 0.0,
+    "order_type": 0
+  },
+  "risk_management": {
+    "initial_capital": 100000.0,
+    "leverage": 5.0,
+    "min_sl_dist": 0.5,
+    "risk_pct": 0.01,
+    "symbol": "ETHUSDT"
+  },
+  "session_filter": {
+    "session": "ALL_HOURS"
+  },
+  "short_conditions": {
+    "enabled": true
+  },
+  "stop_loss_model": {
+    "lookback": 14,
+    "model": "fixed_pct",
+    "param": 1.8
+  },
+  "take_profit_model": {
+    "enabled": false
+  },
+  "timeframe": {
+    "entry_tf": "12H",
+    "regime_tf": "1D",
+    "risk_tf": "12H"
+  }
+}

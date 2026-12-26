@@ -1,0 +1,71 @@
+{
+  "adaptation_model": {
+    "enabled": false
+  },
+  "confirmation_filters": [
+    {
+      "enabled": true,
+      "kind": "htf_trend_align",
+      "tf": "1D"
+    }
+  ],
+  "entry_model": {
+    "family": "engulfing_confirm",
+    "threshold": 1.2
+  },
+  "exit_model": {
+    "be_enabled": false,
+    "be_offset_r": 0.0,
+    "be_on_partial": false,
+    "be_trigger_r": 0.0,
+    "max_hold_bars": 0,
+    "partial_enabled": false,
+    "partial_tp_frac": 0.0,
+    "partial_tp_r": 0.0,
+    "time_enabled": false,
+    "trail_enabled": true,
+    "trail_mult": 2.5,
+    "trail_start_r": 0.5,
+    "use_regime_exit": false,
+    "use_signal_exit": false
+  },
+  "genome_id": "b63e9e70813e8917",
+  "long_conditions": {
+    "enabled": true
+  },
+  "market_regime": {
+    "enabled": false
+  },
+  "math_features": {},
+  "position_management": {
+    "cooldown_bars": 0,
+    "order_offset_atr": 0.0,
+    "order_type": 0
+  },
+  "risk_management": {
+    "initial_capital": 100000.0,
+    "leverage": 30.0,
+    "min_sl_dist": 0.05,
+    "risk_pct": 0.01,
+    "symbol": "AUDJPY"
+  },
+  "session_filter": {
+    "session": "ASIA"
+  },
+  "short_conditions": {
+    "enabled": true
+  },
+  "stop_loss_model": {
+    "lookback": 14,
+    "model": "fixed_pct",
+    "param": 1.2
+  },
+  "take_profit_model": {
+    "enabled": false
+  },
+  "timeframe": {
+    "entry_tf": "4H",
+    "regime_tf": "4H",
+    "risk_tf": "4H"
+  }
+}

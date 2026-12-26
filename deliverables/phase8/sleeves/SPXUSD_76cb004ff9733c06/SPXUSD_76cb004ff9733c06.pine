@@ -1,0 +1,83 @@
+//@version=5
+// PROJECT XAU — Exported Strategy Genome: 76cb004ff9733c06
+// Status: PHASE8_WFO_RESEARCH (Do NOT deploy live capital without explicit owner approval & independent verification)
+// Entry Family: zscore_mr | Formula: zscore_mr
+// Entry TF: 12H | Regime HTF: 1D | Session: ALL_NON_ROLLOVER
+// SL Model: fixed_pct (param=1.514286) | TP: 4.854839R
+strategy("PROJECT_XAU_76cb004ff9733c06", overlay=true, initial_capital=100000, currency=currency.USD,
+     commission_type=strategy.commission.cash_per_contract, commission_value=0.07,
+     slippage=15, calc_on_every_tick=false, process_orders_on_close=false)
+
+riskPct      = input.float(1.00, "Risk Per Trade (%)", minval=0.1, maxval=5.0, step=0.1)
+slParam      = input.float(1.514, "SL Parameter (fixed_pct)", minval=0.1, step=0.1)
+tpEnabled    = input.bool(true, "Enable Fixed TP (R)")
+tpR          = input.float(4.85, "Take Profit (R)", minval=0.25, step=0.1)
+beEnabled    = input.bool(true, "Enable Break-Even")
+beTriggerR   = input.float(1.50, "Break-Even Trigger (R)", minval=0.5, step=0.25)
+trailEnabled = input.bool(true, "Enable ATR Trailing")
+trailMult    = input.float(2.50, "Trailing ATR Mult", minval=0.5, step=0.25)
+timeEnabled  = input.bool(true, "Enable Time Exit")
+maxHoldBars  = input.int(96, "Max Hold Bars", minval=1)
+allowLong    = input.bool(true, "Allow Long")
+allowShort   = input.bool(true, "Allow Short")
+sessInput    = input.session("2300-2100", "Session Filter (ALL_NON_ROLLOVER)")
+
+// DST-accurate session mask
+inSession = not na(time(timeframe.period, sessInput, "UTC"))
+
+// Strictly causal closed HTF trend (index [1] + lookahead_off!)
+htfEmaFast = request.security(syminfo.tickerid, "D", ta.ema(close, 20)[1], lookahead=barmerge.lookahead_off)
+htfEmaSlow = request.security(syminfo.tickerid, "D", ta.ema(close, 50)[1], lookahead=barmerge.lookahead_off)
+htfTrend   = htfEmaFast > htfEmaSlow ? 1 : -1
+
+atr14  = ta.atr(14)
+slDist = math.max(close * (1.5143 / 100.0), 0.10)
+
+muZ = ta.sma(close, 28)
+sdZ = ta.stdev(close, 28, biased=true)
+zVal = sdZ > 1e-12 ? (close - muZ) / sdZ : 0.0
+longSig  = zVal < -2.00
+shortSig = zVal > 2.00
+
+var float entryPx = na
+var float initSL  = na
+var float curSL   = na
+var float initSlD = na
+var int   entBar  = na
+
+if strategy.position_size == 0 and inSession
+    qty = (strategy.equity * (riskPct / 100.0)) / (slDist + 0.67)
+    if allowLong and longSig
+        entryPx := close
+        initSlD := slDist
+        initSL  := close - slDist
+        curSL   := initSL
+        entBar  := bar_index
+        strategy.entry("L", strategy.long, qty=qty)
+    else if allowShort and shortSig
+        entryPx := close
+        initSlD := slDist
+        initSL  := close + slDist
+        curSL   := initSL
+        entBar  := bar_index
+        strategy.entry("S", strategy.short, qty=qty)
+
+if strategy.position_size > 0
+    if beEnabled and (high - entryPx) >= beTriggerR * initSlD
+        curSL := math.max(curSL, entryPx + 0.05 * initSlD)
+    if trailEnabled
+        curSL := math.max(curSL, high - trailMult * atr14)
+    tpLvl = tpEnabled ? (entryPx + tpR * initSlD) : na
+    strategy.exit("XL", "L", stop=curSL, limit=tpLvl)
+    if timeEnabled and (bar_index - entBar) >= maxHoldBars
+        strategy.close("L", comment="TIME_EXIT")
+
+if strategy.position_size < 0
+    if beEnabled and (entryPx - low) >= beTriggerR * initSlD
+        curSL := math.min(curSL, entryPx - 0.05 * initSlD)
+    if trailEnabled
+        curSL := math.min(curSL, low + trailMult * atr14)
+    tpLvl = tpEnabled ? (entryPx - tpR * initSlD) : na
+    strategy.exit("XS", "S", stop=curSL, limit=tpLvl)
+    if timeEnabled and (bar_index - entBar) >= maxHoldBars
+        strategy.close("S", comment="TIME_EXIT")
