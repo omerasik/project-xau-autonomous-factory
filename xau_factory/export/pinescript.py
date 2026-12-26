@@ -108,6 +108,17 @@ shortSig = rsiVal > {ob:.1f}"""
         sig_block = """[bbMid, bbUp, bbDn] = ta.bb(close, 20, 2.0)
 longSig  = close < bbDn
 shortSig = close > bbUp"""
+    elif fam == "ichimoku_trend":
+        sig_block = """tenkan   = 0.5 * (ta.highest(high, 9) + ta.lowest(low, 9))
+kijun    = 0.5 * (ta.highest(high, 26) + ta.lowest(low, 26))
+spanARaw = 0.5 * (tenkan + kijun)
+spanBRaw = 0.5 * (ta.highest(high, 52) + ta.lowest(low, 52))
+spanA    = spanARaw[26]
+spanB    = spanBRaw[26]
+cloudTop = math.max(spanA, spanB)
+cloudBot = math.min(spanA, spanB)
+longSig  = ta.crossover(tenkan, kijun) and close > cloudTop
+shortSig = ta.crossunder(tenkan, kijun) and close < cloudBot"""
     elif fam == "psar_trend":
         sig_block = """psar = ta.sar(0.02, 0.02, 0.2)
 longSig  = ta.crossover(close, psar)

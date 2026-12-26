@@ -58,7 +58,7 @@ def send_telegram_message(
     timeout: int = 10,
 ) -> dict[str, Any]:
     """Send an HTML message via Telegram Bot API (`https://api.telegram.org`)."""
-    token = (bot_token or os.environ.get("TELEGRAM_BOT_TOKEN", "")).strip()
+    token = (bot_token or os.environ.get("TG_BOT_TOKEN") or os.environ.get("TELEGRAM_BOT_TOKEN", "")).strip()
     cid = (chat_id or os.environ.get("TELEGRAM_CHAT_ID", "")).strip()
     if not token or not cid:
         raise RuntimeError(

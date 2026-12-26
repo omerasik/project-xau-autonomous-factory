@@ -33,12 +33,17 @@ htfTrend   = htfEmaFast > htfEmaSlow ? 1 : -1
 atr14  = ta.atr(14)
 slDist = math.max(1.1677 * ta.atr(14), 0.10)
 
-// Approximation proxy for ichimoku_trend (ichimoku_trend) — exact math lives in Python/C engine (incl. post_shock_fade, multi_horizon_hurst_switch, asymmetric_skew_trend, macro_rate_trend_breakout, volatility_regime_mean_reversion)!
-meanVal  = ta.sma(close, 60)
-stdVal   = ta.stdev(close, 60)
-zScore   = (close - meanVal) / math.max(stdVal, 1e-6)
-longSig  = ta.crossover(zScore, -1.05)
-shortSig = ta.crossunder(zScore, 1.05)
+// Exact causal Ichimoku Trend (9, 26, 52) matching Python/C engine
+tenkan   = 0.5 * (ta.highest(high, 9) + ta.lowest(low, 9))
+kijun    = 0.5 * (ta.highest(high, 26) + ta.lowest(low, 26))
+spanARaw = 0.5 * (tenkan + kijun)
+spanBRaw = 0.5 * (ta.highest(high, 52) + ta.lowest(low, 52))
+spanA    = spanARaw[26]
+spanB    = spanBRaw[26]
+cloudTop = math.max(spanA, spanB)
+cloudBot = math.min(spanA, spanB)
+longSig  = ta.crossover(tenkan, kijun) and close > cloudTop
+shortSig = ta.crossunder(tenkan, kijun) and close < cloudBot
 
 var float entryPx = na
 var float initSL  = na
