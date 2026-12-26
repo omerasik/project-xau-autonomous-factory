@@ -11,19 +11,19 @@ Institutional quantitative trading research platform combining **Exact Decimal /
   - **25 Timeframes**: `1m..12m` micro-scalp + `15m..1D` intraday/swing (`ALL_TIMEFRAMES` / `ALL_25_TIMEFRAMES`).
   - **2D `(SL x Exit)` Plateau Selector**: Rejects isolated needle spikes; enforces `>=75%` positive `3x3` neighborhood stability & multi-era consistency strictly inside Discovery (`<= 2021-12-31 UTC`).
   - **Causal Adaptive Intelligence**: 8-regime composite classifier, Discovery-only regime bleed masking, online shadow expectancy gate, multi-asset Mixture-of-Experts specialist router, and day-by-day `EXP3` multiplicative-weight + realized-vol targeting allocator (zero artificial daily loss clipping).
-  - **Google Colab FP32 GPU v3 Package**: [`colab/PROJECT_XAU_GPU_Colab.ipynb`](colab/PROJECT_XAU_GPU_Colab.ipynb) + [`colab/project_xau_gpu_factory.py`](colab/project_xau_gpu_factory.py).
+- **Phase 4 (31-Family Self-Training + Low-PBO Selector + Macro-Regime 30R Routers + Colab GPU v4)**:
+  - **31 Strategy Families**: Full compiler + PineScript v5 integration of the 6 new causal alphas (`volatility_squeeze_breakout`, `post_shock_fade`, `multi_horizon_hurst_switch`, `liquidity_sweep_reversal`, `asymmetric_skew_trend`, `vol_adjusted_carry_momentum`) alongside the 25 base families.
+  - **Discovery Durability & Iterative LOO-CPCV PBO Pruning**: `xau_factory/search/pbo_optimizer.py` minimizes `PBO(long)` strictly inside Discovery (`<= 2021-12-31 UTC`).
+  - **Causal Macro-Regime & DD-Throttled Routers**: `xau_factory/adaptive/phase4_engine.py` adds vol-parity DD-throttled MoE, 30R-targeted EXP3 (`target_ann_vol=0.20`), and FRED macro-regime class tilts (`available_ts_ns < day_id`, zero clipping).
+  - **Google Colab FP32 GPU v4 Package**: [`colab/PROJECT_XAU_GPU_Colab.ipynb`](colab/PROJECT_XAU_GPU_Colab.ipynb) + [`colab/project_xau_gpu_factory.py`](colab/project_xau_gpu_factory.py).
 
-## Google Colab FP32 GPU v3 (1B → 10B → 100B+ Scale)
-Click the **Open In Colab** badge above to run on T4 / L4 / A100 GPUs with **zero manual data upload**:
+## Google Colab FP32 GPU v4 (H100 / A100 / L4 / T4 — 1B → 10B → 100B+ Scale)
+Click the **Open In Colab** badge above to run on H100 / A100 / L4 / T4 GPUs with **zero manual data upload**:
 
-1. **Cell 1 (Bootstrap & GPU Setup)**: Mounts Google Drive, installs dependencies (`cupy-cuda12x`, `pyarrow`, `numba`, `scipy`, etc.), and clones/pulls `https://github.com/omerasik/project-xau-autonomous-factory.git`.
-2. **Cell 2 (Seamless 11-Asset Auto-Download + Drive Cache)**: Automatically restores from Google Drive or downloads **BOTH** `XAUUSD` (`scripts/build_sealed_dataset.py` or HistData-only fast fallback) **AND** all 10 multi-asset datasets (`crypto`, `fx_carry`, `fx_major`, `indices_oil`, with automatic `data-api.binance.vision` fallback if `api.binance.com` is geo-restricted on US Colab IPs), syncing Parquets + audit manifests back to Drive.
-3. **Cell 3 (FP32 2D-Plateau GPU Sweep — Discovery `<= 2021-12-31 UTC` ONLY)**: Runs `xau_fp32_prop_sweep_kernel` (jump-table-invariant Welford daily Sharpe + 2D `3x3` plateau filter + Drive SQLite checkpoint/resume) across configurable profiles:
-   - `'quick_demo'` (default smoke sweep)
-   - `'scalp_2m_12m'` (9 M1-native assets × `2m..12m`, 99 targets)
-   - `'swing_30m_1d'` (all 11 assets × `30m..1D`, 110 targets)
-   - `'all_11_25tf_1b_100b'` (all 11 assets × all valid 25 TFs, 251 targets — scales smoothly to `1B–100B` trials across resumable Colab sessions)
-4. **Cell 4 (In-Colab CPU Exact Decimal Parity + Discovery Causal EXP3/Regime Audit)**: Reloads saved Drive plateau hits (`phase3_colab_plateau_hits.json`), runs 50-digit CPU `Exact Decimal` parity reconciliation, Discovery-only causal 8-regime bleed diagnostics, online shadow expectancy gating, and causal `EXP3` portfolio summary — keeping `2022–2026` OOS/Holdout strictly untouched.
+1. **Cell 1 (Bootstrap & Auto GPU Profile Detection)**: Mounts Google Drive, installs dependencies (`cupy-cuda12x`, `pyarrow`, `numba`, `scipy`, etc.), clones/pulls `https://github.com/omerasik/project-xau-autonomous-factory.git`, and auto-tunes batch/SL/TP grids via `detect_colab_gpu_profile()`.
+2. **Cell 2 (Seamless 11-Asset Auto-Download + Drive Cache)**: Automatically restores from Google Drive or downloads **BOTH** `XAUUSD` (`scripts/build_sealed_dataset.py` or HistData-only fast fallback) **AND** all 10 multi-asset datasets (`crypto`, `fx_carry`, `fx_major`, `indices_oil`, with automatic `data-api.binance.vision` fallback), syncing Parquets + audit manifests back to Drive.
+3. **Cell 3 (Autonomous Multi-Round 31-Family Self-Training GPU Loop — Discovery `<= 2021-12-31 UTC` ONLY)**: Runs `run_autonomous_self_training_gpu_loop(...)`: Round 1 broad 31-family 2D-plateau sweep (`gpu_plateau_checkpoints_v4.sqlite`), Round 2+ neighborhood lookback/threshold/SL/TP refinement around winning broad plateaus, and Round 3 Exact Decimal + Discovery causal `EXP3`/Macro-Regime audit + `colab_self_learning_journal.md`.
+4. **Cell 4 (Inspect / Re-verify Drive Parity & Self-Learning Journal)**: Displays or re-runs 50-digit CPU `Exact Decimal` reconciliation and Discovery-only `Macro-EXP3 30R` portfolio checks from Google Drive — keeping `2022–2026` OOS/Holdout strictly untouched.
 
 ### Scientific DSR Lucky-Max-Sharpe Warning (Bailey & López de Prado)
 | Cumulative Trials (`N`) | Null Lucky Max Sharpe (18y FX/Gold) | Null Lucky Max Sharpe (5y Discovery Crypto) |
@@ -50,7 +50,7 @@ python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 ## Repository Layout
 - `xau_factory/` — Core engines (Exact Decimal, C AVX-512+OMP, Rust, Numba), data ingestion & timezone audits, causal features/regimes, plateau selector, adaptive routers, validation suite, PineScript v5 exporter, paper runner.
 - `native/` — C (`xau_sim.c`) and Rust (`rust_engine/src/lib.rs`) native simulation kernels (compiled binaries ignored by `.gitignore`).
-- `colab/` — Google Colab FP32 GPU v3 factory (`project_xau_gpu_factory.py`) and self-bootstrapping notebook (`PROJECT_XAU_GPU_Colab.ipynb`).
+- `colab/` — Google Colab FP32 GPU v4 factory (`project_xau_gpu_factory.py`) and self-bootstrapping notebook (`PROJECT_XAU_GPU_Colab.ipynb`).
 - `scripts/` — End-to-end dataset builders, sweeps, evolution, and validation pipelines.
 - `tests/` — Causality, engine reconciliation, portfolio, adaptive router, and scientific validation test suite.
 - `deliverables/` — Audit reports, charts, JSON summaries, and exported strategy specifications.

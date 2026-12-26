@@ -28,7 +28,8 @@ _SESSION_MAP = {
 }
 
 _TF_MAP = {
-    "1m": "1", "2m": "2", "3m": "3", "5m": "5", "7m": "7", "10m": "10",
+    "1m": "1", "2m": "2", "3m": "3", "4m": "4", "5m": "5", "6m": "6", "7m": "7",
+    "8m": "8", "9m": "9", "10m": "10", "11m": "11", "12m": "12",
     "15m": "15", "20m": "20", "25m": "25", "30m": "30", "45m": "45",
     "1H": "60", "2H": "120", "3H": "180", "4H": "240", "6H": "360",
     "8H": "480", "12H": "720", "1D": "D",
@@ -91,8 +92,29 @@ shortSig = close > bbUp"""
         sig_block = """psar = ta.sar(0.02, 0.02, 0.2)
 longSig  = ta.crossover(close, psar)
 shortSig = ta.crossunder(close, psar)"""
+    elif fam == "volatility_squeeze_breakout":
+        sig_block = """[bbMidS, bbUpS, bbDnS] = ta.bb(close, 20, 2.0)
+kcMidS = ta.ema(close, 20)
+kcAtrS = ta.atr(20)
+inSqueeze = (bbUpS < kcMidS + 1.5 * kcAtrS) and (bbDnS > kcMidS - 1.5 * kcAtrS)
+wasSqueeze = ta.barssince(inSqueeze[1]) <= 5
+longSig  = wasSqueeze and close > bbUpS
+shortSig = wasSqueeze and close < bbDnS"""
+    elif fam == "liquidity_sweep_reversal":
+        sig_block = """priorHi = ta.highest(high[1], 20)
+priorLo = ta.lowest(low[1], 20)
+longSig  = low < priorLo and close > priorLo
+shortSig = high > priorHi and close < priorHi"""
+    elif fam == "vol_adjusted_carry_momentum":
+        sig_block = f"""sigV = math.max(ta.stdev(math.log(close / close[1]), 24), 1e-6)
+m8  = math.log(close / close[8])  / (sigV * math.sqrt(8))
+m24 = math.log(close / close[24]) / (sigV * math.sqrt(24))
+m64 = math.log(close / close[64]) / (sigV * math.sqrt(64))
+mComp = 0.25 * m8 + 0.35 * m24 + 0.40 * m64
+longSig  = ta.crossover(mComp, {thresh:.2f})
+shortSig = ta.crossunder(mComp, -{thresh:.2f})"""
     else:
-        sig_block = f"""// Approximation proxy for {fam} ({formula_comment}) — exact math lives in Python/C engine!
+        sig_block = f"""// Approximation proxy for {fam} ({formula_comment}) — exact math lives in Python/C engine (incl. post_shock_fade, multi_horizon_hurst_switch, asymmetric_skew_trend)!
 meanVal  = ta.sma(close, 60)
 stdVal   = ta.stdev(close, 60)
 zScore   = (close - meanVal) / math.max(stdVal, 1e-6)

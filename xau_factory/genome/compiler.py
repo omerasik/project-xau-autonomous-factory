@@ -41,6 +41,7 @@ from xau_factory.features.math_features import (
     rolling_zscore,
     wasserstein_1d_rolling,
 )
+from xau_factory.features.phase3_alphas import PHASE3_ALPHA_REGISTRY, compute_phase3_alpha
 from xau_factory.features.tech_features import (
     adx_dmi,
     bollinger_bands,
@@ -426,6 +427,11 @@ def compute_entry_signal(
     elif family == "rsi_divergence":
         sig = r["rsi_div"].astype(np.int8)
         ex_l = (r["rsi14"] > 60.0).astype(np.int8); ex_s = (r["rsi14"] < 40.0).astype(np.int8)
+    elif family in PHASE3_ALPHA_REGISTRY:
+        sig_a, ex_lb, ex_sb = compute_phase3_alpha(bank.bars, family, threshold=threshold)
+        sig = sig_a
+        ex_l = ex_lb.astype(np.int8)
+        ex_s = ex_sb.astype(np.int8)
     elif family == "symbolic_gp" and expr_dict is not None:
         node = ExprNode.from_dict(expr_dict)
         val = eval_expr(node, f, n)
