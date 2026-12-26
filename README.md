@@ -21,13 +21,18 @@ Institutional quantitative trading research platform combining **Exact Decimal /
   - **Risk-Budgeted & Unbottlenecked Causal Routers**: `xau_factory/adaptive/phase5_engine.py` enforces per-class (`1.8%`) and global (`3.6%`) concurrent risk caps + smooth proportional DD throttling (`PHASE5_RISK_BUDGET_MOE_HYBRID`), plus unbottlenecked `max_scale=7.5` fast/slow realized-vol `EXP3` (`sqrt(330)`) with causal FRED crisis tilts.
   - **Google Colab FP32 GPU v5 Package (v4-compatible)**: [`colab/PROJECT_XAU_GPU_Colab.ipynb`](colab/PROJECT_XAU_GPU_Colab.ipynb) + [`colab/project_xau_gpu_factory.py`](colab/project_xau_gpu_factory.py).
 
-## Google Colab FP32 GPU v5 (H100 / A100 / L4 / T4 — 37 Families, 1B → 10B → 100B+ Scale)
-Click the **Open In Colab** badge above to run on H100 / A100 / L4 / T4 GPUs with **zero manual data upload** (100% backwards-compatible with v4 Drive checkpoints):
+- **Phase 6 (Self-Healing Meta-Brain + 1.68B+ Colab GPU Ingestion + Fine Multi-Asset Sweeps + Colab GPU v6)**:
+  - **Self-Healing Meta-Brain**: Adaptive causal portfolio supervisor combining regime/macro awareness and self-healing drawdown/expectancy recovery (`xau_factory/adaptive/phase6_meta_brain.py`, optional Cell 4 hook `simulate_causal_self_healing_meta_brain`).
+  - **1.68B+ Colab GPU Ingestion & Fine Sweeps**: Ingests `1.68B+` Discovery GPU evaluations from Drive checkpoints alongside targeted fine sweeps across **FX Majors (`EURUSD`, `USDCAD`), Gold (`XAUUSD`), US Indices (`SPXUSD`, `NSXUSD`), and Oil (`BCOUSD`)**.
+  - **Google Colab FP32 GPU v6 Package (v4/v5-compatible)**: Asset-class-aware Discovery thresholds (`FX_Major`/`FX_Carry`/`Metals=0.45`, `US_Index`/`Energy=0.60`, `Crypto=0.85`), class-balanced 3-round refinement (Round 3 `0.05`-step ATR/pct SL + denser TP/BE/Trail micro-refinement), and per-chunk `colab_live_summary.json` live monitor via [`colab/PROJECT_XAU_GPU_Colab.ipynb`](colab/PROJECT_XAU_GPU_Colab.ipynb) + [`colab/project_xau_gpu_factory.py`](colab/project_xau_gpu_factory.py).
+
+## Google Colab FP32 GPU v6 (H100 / A100 / L4 / T4 — 37 Families, 3-Round Class-Balanced, 1B → 10B → 100B+ Scale)
+Click the **Open In Colab** badge above to run on H100 / A100 / L4 / T4 GPUs with **zero manual data upload** (100% backwards-compatible with v4/v5 Drive checkpoints):
 
 1. **Cell 1 (Bootstrap & Auto GPU Profile Detection)**: Mounts Google Drive, installs dependencies, clones/pulls `https://github.com/omerasik/project-xau-autonomous-factory.git`, and auto-tunes batch/SL/TP grids via `detect_colab_gpu_profile()`.
 2. **Cell 2 (Seamless 11-Asset Auto-Download + Drive Cache)**: Automatically restores from Google Drive or downloads **BOTH** `XAUUSD` **AND** all 10 multi-asset datasets (`data-api.binance.vision` fallback).
-3. **Cell 3 (Autonomous Multi-Round 37-Family Self-Training GPU Loop — Discovery `<= 2021-12-31 UTC` ONLY)**: Round 1 broad 37-family 2D-plateau sweep, Round 2+ neighborhood lookback/threshold/SL/TP refinement around winning broad plateaus, and Round 3 Exact Decimal + Discovery causal `EXP3`/Macro-Crisis audit + `colab_self_learning_journal.md`.
-4. **Cell 4 (Inspect / Re-verify Drive Parity & Self-Learning Journal)**: Displays or re-runs 50-digit CPU `Exact Decimal` reconciliation and Discovery-only `Macro-Crisis EXP3` portfolio checks from Google Drive — keeping `2022–2026` OOS/Holdout strictly untouched.
+3. **Cell 3 (Autonomous Class-Balanced 3-Round 37-Family GPU Loop — Discovery `<= 2021-12-31 UTC` ONLY)**: Uses `MIN_SHARPE = None` for asset-class-aware thresholds (`0.45` FX/Metals, `0.60` Index/Energy, `0.85` Crypto). Round 1 runs a broad 37-family 2D-plateau sweep, Round 2 refines class-balanced `(symbol, tf)` winners, Round 3 executes `0.05`-step ATR/pct SL + denser TP/BE/Trail micro-refinement, writing **`colab_live_summary.json`** after every chunk and finishing with Exact Decimal + causal audit + `colab_self_learning_journal.md`.
+4. **Cell 4 (Live Monitor, Drive Parity & Optional Phase 6 Meta-Brain Summary)**: Prints `colab_live_summary.json` without downloading `.sqlite`, and displays or re-runs 50-digit CPU `Exact Decimal` reconciliation plus Discovery-only `EXP3` / `Macro-Crisis EXP3` / optional Phase 6 `Self-Healing Meta-Brain` checks — keeping `2022–2026` OOS/Holdout strictly untouched.
 
 ### Scientific DSR Lucky-Max-Sharpe Warning (Bailey & López de Prado)
 | Cumulative Trials (`N`) | Null Lucky Max Sharpe (18y FX/Gold) | Null Lucky Max Sharpe (5y Discovery Crypto) |
@@ -54,7 +59,7 @@ python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 ## Repository Layout
 - `xau_factory/` — Core engines (Exact Decimal, C AVX-512+OMP, Rust, Numba), data ingestion & timezone audits, causal features/regimes, plateau selector, adaptive routers, validation suite, PineScript v5 exporter, paper runner.
 - `native/` — C (`xau_sim.c`) and Rust (`rust_engine/src/lib.rs`) native simulation kernels (compiled binaries ignored by `.gitignore`).
-- `colab/` — Google Colab FP32 GPU v4 factory (`project_xau_gpu_factory.py`) and self-bootstrapping notebook (`PROJECT_XAU_GPU_Colab.ipynb`).
+- `colab/` — Google Colab FP32 GPU v6 factory (`project_xau_gpu_factory.py`, v4/v5-compat) and self-bootstrapping notebook (`PROJECT_XAU_GPU_Colab.ipynb`).
 - `scripts/` — End-to-end dataset builders, sweeps, evolution, and validation pipelines.
 - `tests/` — Causality, engine reconciliation, portfolio, adaptive router, and scientific validation test suite.
 - `deliverables/` — Audit reports, charts, JSON summaries, and exported strategy specifications.

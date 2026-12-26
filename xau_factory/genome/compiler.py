@@ -290,6 +290,7 @@ def compute_entry_signal(
     family: str,
     threshold: float = 1.2,
     expr_dict: dict[str, Any] | None = None,
+    lookback: int | None = None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Return (sig_dir int8, exit_long int8, exit_short int8) for any entry family."""
     n = len(bank.bars)
@@ -372,9 +373,19 @@ def compute_entry_signal(
                        np.where((iz > th) & (wa < -0.08) & (clv < -0.1), -1, 0)).astype(np.int8)
         ex_l = (clv < -0.6).astype(np.int8); ex_s = (clv > 0.6).astype(np.int8)
     elif family == "ema_cross":
-        up, dn = _crossover(r["ema12"], r["ema50"])
-        sig = np.where(up, 1, np.where(dn, -1, 0)).astype(np.int8)
-        ex_l = (r["ema12"] < r["ema50"]).astype(np.int8); ex_s = (r["ema12"] > r["ema50"]).astype(np.int8)
+        if lookback is not None:
+            lb_e = max(6, int(lookback))
+            fast = max(5, lb_e // 3)
+            ef = ema(c, fast)
+            es = ema(c, lb_e)
+            up, dn = _crossover(ef, es)
+            sig = np.where(up, 1, np.where(dn, -1, 0)).astype(np.int8)
+            ex_l = (ef < es).astype(np.int8); ex_s = (ef > es).astype(np.int8)
+            sig[:min(n, lb_e + 5)] = 0
+        else:
+            up, dn = _crossover(r["ema12"], r["ema50"])
+            sig = np.where(up, 1, np.where(dn, -1, 0)).astype(np.int8)
+            ex_l = (r["ema12"] < r["ema50"]).astype(np.int8); ex_s = (r["ema12"] > r["ema50"]).astype(np.int8)
     elif family == "macd_mom":
         up, dn = _crossover(r["macd_l"], r["macd_s"])
         sig = np.where(up, 1, np.where(dn, -1, 0)).astype(np.int8)
@@ -386,13 +397,32 @@ def compute_entry_signal(
         sig = np.where(rs < os_, 1, np.where(rs > ob, -1, 0)).astype(np.int8)
         ex_l = (rs > 55.0).astype(np.int8); ex_s = (rs < 45.0).astype(np.int8)
     elif family == "donchian_breakout":
-        hh = r["hh20"]; ll = r["ll20"]
-        sig = np.where(c > hh, 1, np.where(c < ll, -1, 0)).astype(np.int8)
-        ex_l = (c < r["sma20"]).astype(np.int8); ex_s = (c > r["sma20"]).astype(np.int8)
+        if lookback is not None:
+            lb_d = max(2, int(lookback))
+            hh, ll = donchian(bank.bars.high, bank.bars.low, lb_d)
+            mid_ma = sma(c, lb_d)
+            sig = np.where(c > hh, 1, np.where(c < ll, -1, 0)).astype(np.int8)
+            ex_l = (c < mid_ma).astype(np.int8); ex_s = (c > mid_ma).astype(np.int8)
+            sig[:min(n, lb_d + 5)] = 0
+        else:
+            hh = r["hh20"]; ll = r["ll20"]
+            sig = np.where(c > hh, 1, np.where(c < ll, -1, 0)).astype(np.int8)
+            ex_l = (c < r["sma20"]).astype(np.int8); ex_s = (c > r["sma20"]).astype(np.int8)
     elif family == "donchian_40":
         hh = r["hh40"]; ll = r["ll40"]
         sig = np.where(c > hh, 1, np.where(c < ll, -1, 0)).astype(np.int8)
         ex_l = (c < r["ema20"]).astype(np.int8); ex_s = (c > r["ema20"]).astype(np.int8)
+    elif family == "zscore_mr":
+        lb_z = max(2, int(lookback) if lookback is not None else 20)
+        s_c = pd.Series(c)
+        mu = s_c.rolling(lb_z).mean().to_numpy(np.float64)
+        sd = s_c.rolling(lb_z).std(ddof=0).to_numpy(np.float64)
+        sd_ok = np.isfinite(sd) & (sd > 1e-12)
+        z = np.where(sd_ok, (c - np.nan_to_num(mu, nan=0.0)) / np.where(sd_ok, sd, 1.0), 0.0)
+        z_th = float(threshold if threshold is not None else 2.0)
+        sig = np.where(z < -z_th, 1, np.where(z > z_th, -1, 0)).astype(np.int8)
+        ex_l = (z >= 0.0).astype(np.int8); ex_s = (z <= 0.0).astype(np.int8)
+        sig[:min(n, lb_z + 5)] = 0
     elif family == "bb_reversion":
         pb = r["bb_pctb"]
         pad = max(0.0, (threshold - 1.0) * 0.08)
@@ -480,9 +510,13 @@ def compile_genome(
     n = len(bank.bars)
     em = genome.entry_model
     family = str(em.get("family", "ema_cross"))
-    thresh = float(em.get("threshold", 1.2))
+    default_th = 2.0 if family == "zscore_mr" else 1.2
+    raw_th = em.get("threshold", em.get("z_thresh", default_th) if family == "zscore_mr" else default_th)
+    thresh = float(raw_th if raw_th is not None else default_th)
     expr_dict = em.get("expr")
-    sig, ex_l, ex_s = compute_entry_signal(bank, family, thresh, expr_dict)
+    lb_raw = em.get("lookback")
+    lb = int(lb_raw) if lb_raw is not None else None
+    sig, ex_l, ex_s = compute_entry_signal(bank, family, thresh, expr_dict, lookback=lb)
 
     # Session filter
     sess_name = str(genome.session_filter.get("session", "ALL_NON_ROLLOVER"))

@@ -1,6 +1,18 @@
-"""Google Colab v3 — Self-Bootstrapping Multi-Asset FP32 GPU Strategy Factory (1B-100B Scale).
+"""Google Colab v6 — Self-Bootstrapping 37-Family Multi-Asset FP32 GPU Strategy Factory (1B-100B Scale).
 
-Major v3 upgrades:
+Major v6 upgrades (100% backwards-compatible with v4/v5 signatures & SQLite cache):
+  - Asset-class-aware Discovery min Sharpe (`default_min_sharpe_for_symbol`):
+    FX_Major/FX_Carry/Metals=0.45, US_Index/Energy=0.60, Crypto=0.85 (fallback=0.55).
+  - Class-balanced Round 2+ refinement target selection so Crypto never crowds out FX,
+    Metals, Energy, or US Indices.
+  - Native 3-round autonomous self-training loop (`rounds=3`): Round 1 broad 37-family
+    sweep, Round 2 dense lookback/threshold/SL/TP refinement, Round 3 `0.05`-step ATR/pct
+    SL micro-refinement with denser TP/BE/Trail exits around top class-balanced winners.
+  - Lightweight `colab_live_summary.json` written after EVERY completed chunk in Rounds 1-3
+    for instant 1-second live progress monitoring without downloading `.sqlite`.
+  - Optional Phase 6 `simulate_causal_self_healing_meta_brain` audit hook in Cell 4.
+
+Core FP32 engine features (v3-v5):
   - FP32 fused CUDA kernel (`xau_fp32_prop_sweep_kernel`): up to ~32x faster than FP64
     on Colab T4 / L4 GPUs (~2x on A100), evaluating (n_sig x n_sl x n_exit) in one launch.
   - Exact jump-table-invariant Welford daily-realized Sharpe inside CUDA (O(1) zero-day
@@ -92,6 +104,41 @@ GPU_ASSET_COSTS: dict[str, dict[str, float | int]] = {
     "BTCUSDT": {"base_sp": 3.0,     "roll_sp": 3.0,     "slip": 3.0,     "comm": 8.0,     "swap_l": -0.10,  "swap_s": 0.0,    "lev": 5.0,  "min_sl": 5.0,    "in_bps": 1},
     "ETHUSDT": {"base_sp": 3.5,     "roll_sp": 3.5,     "slip": 3.0,     "comm": 8.0,     "swap_l": -0.10,  "swap_s": 0.0,    "lev": 5.0,  "min_sl": 0.50,   "in_bps": 1},
 }
+
+SYMBOL_ASSET_CLASS: dict[str, str] = {
+    "XAUUSD": "Metals",
+    "USDJPY": "FX_Carry",
+    "GBPJPY": "FX_Carry",
+    "AUDJPY": "FX_Carry",
+    "EURUSD": "FX_Major",
+    "USDCAD": "FX_Major",
+    "SPXUSD": "US_Index",
+    "NSXUSD": "US_Index",
+    "BCOUSD": "Energy",
+    "BTCUSDT": "Crypto",
+    "ETHUSDT": "Crypto",
+}
+
+ASSET_CLASS_MIN_SHARPE: dict[str, float] = {
+    "FX_Major": 0.45,
+    "FX_Carry": 0.45,
+    "Metals": 0.45,
+    "US_Index": 0.60,
+    "Energy": 0.60,
+    "Crypto": 0.85,
+}
+
+
+def default_min_sharpe_for_symbol(symbol: str) -> float:
+    """Return asset-class-aware Discovery min Sharpe threshold (Colab v6).
+
+    Balances 18y FX/Metals Discovery windows against shorter 5y Crypto windows
+    whose Bailey-Lopez de Prado null lucky-max Sharpe is substantially higher.
+    """
+    cls = SYMBOL_ASSET_CLASS.get(str(symbol).upper())
+    if cls is not None and cls in ASSET_CLASS_MIN_SHARPE:
+        return ASSET_CLASS_MIN_SHARPE[cls]
+    return 0.55
 
 # Ultra-fast FP32 CUDA RawKernel (32x faster FP32 vs FP64 on Colab T4/L4!)
 # `day_a` must be a contiguous 0..D-1 trading-day index so jump-skipped zero days
@@ -1776,19 +1823,25 @@ def verify_plateau_hits_exact_decimal_and_causal_exp3(
         if not wh.empty:
             exp3_final_weights = {c: round(float(wh[c].iloc[-1]), 4) for c in cols}
 
-    # Phase 4 Discovery-only causal 30R DD-throttled EXP3 + Macro-Regime Ensemble checks
+    # Phase 4/5 Discovery-only causal 30R DD-throttled EXP3 + Macro-Regime Ensemble checks
     p4_exp3_summary: dict[str, Any] = {}
     p4_macro_summary: dict[str, Any] = {}
     p5_macro_crisis_summary: dict[str, Any] = {}
+    p6_meta_brain_summary: dict[str, Any] = {}
+    fred_df: pd.DataFrame | None = None
     if sleeve_daily_map:
+        fred_p = root / "data" / "sealed" / "fred_macro_causal.parquet"
+        try:
+            fred_df = pd.read_parquet(fred_p) if fred_p.exists() else None
+        except Exception as exc:
+            print(f"[WARN] Could not load FRED macro parquet ({exc}); proceeding without macro tilts.")
+            fred_df = None
         try:
             from xau_factory.adaptive.phase4_engine import (
                 simulate_causal_exp3_30r_throttle,
                 simulate_causal_macro_regime_ensemble,
             )
             from xau_factory.adaptive.phase5_engine import simulate_causal_macro_crisis_exp3
-            fred_p = root / "data" / "sealed" / "fred_macro_causal.parquet"
-            fred_df = pd.read_parquet(fred_p) if fred_p.exists() else None
             p4_exp3_res = simulate_causal_exp3_30r_throttle(
                 daily_df=daily_df, cols=cols, active_start_days=active_starts, init_weights=init_w,
                 eta=4.5, vol_window=60, target_ann_vol=0.20, max_scale=3.2,
@@ -1811,6 +1864,23 @@ def verify_plateau_hits_exact_decimal_and_causal_exp3(
         except Exception as exc:
             print(f"[WARN] Phase 4/5 macro-EXP3 audit skipped: {exc}")
 
+        # Phase 6 (optional): Discovery-only Self-Healing Meta-Brain summary
+        try:
+            from xau_factory.adaptive.phase6_meta_brain import (
+                simulate_causal_self_healing_meta_brain,
+            )
+            p6_res = simulate_causal_self_healing_meta_brain(
+                daily_df=daily_df,
+                cols=cols,
+                active_start_days=active_starts,
+                init_weights=init_w,
+                macro_df_causal=fred_df,
+                sleeve_classes=sleeve_classes,
+            )
+            p6_meta_brain_summary = p6_res.get("summary", {}) if isinstance(p6_res, dict) else {}
+        except Exception as exc:
+            print(f"[WARN] Phase 6 Self-Healing Meta-Brain audit skipped: {exc}")
+
     dsr_warnings = {
         "cumulative_logged_trials": cum_trials,
         "lucky_max_sharpe_logged_18y": expected_lucky_max_sharpe(max(cum_trials, 2), 18.0) if cum_trials >= 2 else 0.0,
@@ -1822,7 +1892,7 @@ def verify_plateau_hits_exact_decimal_and_causal_exp3(
 
     report = {
         "scope": f"DISCOVERY_ONLY <= {disc_end_utc} UTC (2022-2026 OOS/Holdout UNTOUCHED)",
-        "version": "v5",
+        "version": "v6",
         "n_hits_loaded": len(raw_hits),
         "n_hits_verified": len(verified_rows),
         "exact_decimal_parity": verified_rows,
@@ -1830,6 +1900,7 @@ def verify_plateau_hits_exact_decimal_and_causal_exp3(
         "causal_exp3_30r_discovery_summary": p4_exp3_summary,
         "causal_macro_ensemble_discovery_summary": p4_macro_summary,
         "causal_macro_crisis_exp3_discovery_summary": p5_macro_crisis_summary,
+        "causal_self_healing_meta_brain_discovery_summary": p6_meta_brain_summary,
         "causal_exp3_final_weights": exp3_final_weights,
         "dsr_warnings": dsr_warnings,
     }
@@ -1838,7 +1909,7 @@ def verify_plateau_hits_exact_decimal_and_causal_exp3(
         op.parent.mkdir(parents=True, exist_ok=True)
         op.write_text(json.dumps(report, indent=2), encoding="utf-8")
 
-    print(f"\n=== CPU Exact Decimal Parity & Discovery Causal EXP3/Macro Audit ({len(verified_rows)} sleeves) ===")
+    print(f"\n=== CPU Exact Decimal Parity & Discovery Causal EXP3/Macro/Meta-Brain Audit ({len(verified_rows)} sleeves) ===")
     for r in verified_rows:
         print(
             f"  {r['sleeve']:<26s} | GPU={r['gpu_fp32_net_r']:+7.2f}R | Dec={r['exact_dec_net_r']:+7.2f}R "
@@ -1862,6 +1933,12 @@ def verify_plateau_hits_exact_decimal_and_causal_exp3(
             f"[Discovery Phase 5 Macro-Crisis EXP3] AnnRet={p5_macro_crisis_summary.get('mean_annual_return_fixed_pct')}R/yr | "
             f"Sharpe={p5_macro_crisis_summary.get('sharpe_ddof1')} | MaxDD={p5_macro_crisis_summary.get('max_dd_pct_peak_to_trough')}% | "
             f"WorstDay={p5_macro_crisis_summary.get('worst_day_pct')}%"
+        )
+    if p6_meta_brain_summary:
+        print(
+            f"[Discovery Phase 6 Self-Healing Meta-Brain] AnnRet={p6_meta_brain_summary.get('mean_annual_return_fixed_pct')}R/yr | "
+            f"Sharpe={p6_meta_brain_summary.get('sharpe_ddof1')} | MaxDD={p6_meta_brain_summary.get('max_dd_pct_peak_to_trough')}% | "
+            f"WorstDay={p6_meta_brain_summary.get('worst_day_pct')}%"
         )
     print(
         f"[DSR Warning] Cumulative trials={cum_trials:,} -> Null lucky max Sharpe (18y)={dsr_warnings['lucky_max_sharpe_logged_18y']:.3f} "
@@ -2063,25 +2140,303 @@ def build_colab_37_family_signals(
     )
 
 
+def _select_class_balanced_targets(
+    prev_hits: Sequence[dict[str, Any]],
+    top_refine_targets: int = 12,
+    max_fams_per_stf: int = 4,
+    min_per_class: int = 2,
+) -> tuple[list[tuple[str, str]], dict[tuple[str, str], list[str]]]:
+    """Select top winning `(symbol, tf)` targets balanced across ALL asset classes with plateaus.
+
+    Guarantees up to `min_per_class` winners per active asset class (round-robin ordered by each
+    class's best plateau score) before filling any remaining quota globally, preventing high-variance
+    Crypto hits from crowding out FX, Metals, Energy, or US Indices.
+    """
+    sorted_hits = sorted(prev_hits, key=lambda x: float(x.get("plateau_score", 0.0)), reverse=True)
+    fam_by_stf: dict[tuple[str, str], list[str]] = {}
+    best_score_by_stf: dict[tuple[str, str], float] = {}
+    for h in sorted_hits:
+        sym = str(h.get("symbol", "")).upper()
+        tf = str(h.get("timeframe", ""))
+        sig_spec = h.get("sig_spec")
+        if not sym or not tf or not isinstance(sig_spec, dict) or "family" not in sig_spec:
+            continue
+        stf = (sym, tf)
+        fm = str(sig_spec["family"])
+        sc = float(h.get("plateau_score", 0.0))
+        if stf not in best_score_by_stf or sc > best_score_by_stf[stf]:
+            best_score_by_stf[stf] = sc
+        lst = fam_by_stf.setdefault(stf, [])
+        if fm not in lst and len(lst) < max_fams_per_stf:
+            lst.append(fm)
+
+    if top_refine_targets <= 0 or not fam_by_stf:
+        return [], fam_by_stf
+
+    stfs_by_class: dict[str, list[tuple[str, str]]] = {}
+    for stf in sorted(best_score_by_stf.keys(), key=lambda k: best_score_by_stf[k], reverse=True):
+        cls = SYMBOL_ASSET_CLASS.get(stf[0], "Other")
+        stfs_by_class.setdefault(cls, []).append(stf)
+
+    ordered_classes = sorted(
+        stfs_by_class.keys(),
+        key=lambda c: best_score_by_stf[stfs_by_class[c][0]],
+        reverse=True,
+    )
+
+    selected: list[tuple[str, str]] = []
+    seen: set[tuple[str, str]] = set()
+    # Pass 1: guaranteed per-class representation (round-robin up to min_per_class)
+    for slot in range(max(1, min_per_class)):
+        for cls in ordered_classes:
+            cls_list = stfs_by_class[cls]
+            if slot < len(cls_list):
+                cand = cls_list[slot]
+                if cand not in seen:
+                    selected.append(cand)
+                    seen.add(cand)
+                    if len(selected) >= top_refine_targets:
+                        return selected, fam_by_stf
+
+    # Pass 2: fill any remaining quota globally by best plateau_score
+    for stf in sorted(best_score_by_stf.keys(), key=lambda k: best_score_by_stf[k], reverse=True):
+        if stf not in seen:
+            selected.append(stf)
+            seen.add(stf)
+            if len(selected) >= top_refine_targets:
+                break
+
+    return selected, fam_by_stf
+
+
+def _build_micro_refinement_sl_matrix(
+    c: np.ndarray,
+    atr: np.ndarray,
+    min_sl: float,
+    anchor_hits: Sequence[dict[str, Any]],
+    step: float = 0.05,
+    primary_radius: int = 6,
+    secondary_radius: int = 4,
+) -> tuple[np.ndarray, list[dict[str, Any]]]:
+    """Build monotonic `0.05`-step ATR/pct SL neighborhood matrix around winning Round 2 anchors."""
+    atr32 = np.asarray(atr, dtype=np.float32)
+    c32 = np.asarray(c, dtype=np.float32)
+    min_sl32 = np.float32(min_sl)
+
+    atr_anchors: list[float] = []
+    pct_anchors: list[float] = []
+    for h in sorted(anchor_hits, key=lambda x: float(x.get("plateau_score", 0.0)), reverse=True):
+        sp = h.get("sl_spec")
+        if not isinstance(sp, dict):
+            continue
+        t = str(sp.get("type", ""))
+        v = float(sp.get("value", 0.0))
+        if v <= 0.0:
+            continue
+        if t == "atr_mult" and all(abs(v - a) > 1e-6 for a in atr_anchors):
+            atr_anchors.append(v)
+        elif t == "pct_close" and all(abs(v - p) > 1e-6 for p in pct_anchors):
+            pct_anchors.append(v)
+
+    def _expand_vals(anchors: list[float], floor: float, max_anchors: int = 3) -> list[float]:
+        chosen: set[float] = set()
+        for idx, anchor in enumerate(anchors[:max_anchors]):
+            rad = primary_radius if idx == 0 else secondary_radius
+            if idx > 0 and any(abs(anchor - x) <= step * 3.0 for x in chosen):
+                continue
+            start = max(floor, round(anchor - rad * step, 4))
+            for k in range(2 * rad + 1):
+                chosen.add(round(start + k * step, 4))
+        return sorted(chosen)
+
+    atr_vals = _expand_vals(atr_anchors, floor=0.25) if atr_anchors else []
+    pct_vals = _expand_vals(pct_anchors, floor=0.10) if pct_anchors else []
+    if not atr_vals and not pct_vals:
+        atr_vals = _expand_vals([1.50], floor=0.25)
+        pct_vals = _expand_vals([1.00], floor=0.10)
+
+    rows: list[np.ndarray] = []
+    specs: list[dict[str, Any]] = []
+    for mf in atr_vals:
+        rows.append(np.maximum(atr32 * np.float32(mf), min_sl32))
+        specs.append({"type": "atr_mult", "value": float(round(mf, 6))})
+    for pf in pct_vals:
+        rows.append(np.maximum(c32 * np.float32(pf / 100.0), min_sl32))
+        specs.append({"type": "pct_close", "value": float(round(pf, 6))})
+    return np.ascontiguousarray(np.vstack(rows), dtype=np.float32), specs
+
+
+def build_gpu_micro_exit_grid(
+    anchor_tp_min: float | None = None,
+    anchor_tp_max: float | None = None,
+    n_tp: int = 16,
+    be_opts: Sequence[float] = (0.0, 0.75, 1.0, 1.25, 1.5, 2.0),
+    tr_opts: Sequence[float] = (0.0, 1.25, 1.5, 1.75, 2.0, 2.5, 3.5),
+    include_partial_tp: bool = False,
+) -> dict[str, np.ndarray]:
+    """Generate denser Round 3 TP/BE/Trail micro-refinement exit grid around winning anchors."""
+    if anchor_tp_min is not None and anchor_tp_max is not None and anchor_tp_max > 0.0:
+        lo = max(0.4, float(anchor_tp_min) - 0.75)
+        hi = min(10.0, max(lo + 0.5, float(anchor_tp_max) + 0.75))
+        tps = np.linspace(lo, hi, n_tp)
+    else:
+        tps = np.linspace(0.5, 8.0, n_tp)
+
+    ptp_opts = ((0.0, 0.0), (1.0, 0.5)) if include_partial_tp else ((0.0, 0.0),)
+    tp_l, be_l, ptp_l, pf_l, tr_l, hd_l, ad_l, cd_l = [], [], [], [], [], [], [], []
+    for tp in tps:
+        for ptp, pf in ptp_opts:
+            for be in be_opts:
+                for tr in tr_opts:
+                    for hd in (0, 24, 48, 96):
+                        for ad in (0, 1, -1):
+                            for cd in (0, 2):
+                                if ad != 0 and cd != 0:
+                                    continue
+                                tp_l.append(float(tp))
+                                be_l.append(float(be))
+                                ptp_l.append(float(ptp))
+                                pf_l.append(float(pf))
+                                tr_l.append(float(tr))
+                                hd_l.append(int(hd))
+                                ad_l.append(int(ad))
+                                cd_l.append(int(cd))
+    return {
+        "tp_r": np.array(tp_l, dtype=np.float32),
+        "be_tr": np.array(be_l, dtype=np.float32),
+        "ptp_r": np.array(ptp_l, dtype=np.float32),
+        "ptp_frac": np.array(pf_l, dtype=np.float32),
+        "trail": np.array(tr_l, dtype=np.float32),
+        "hold": np.array(hd_l, dtype=np.int32),
+        "allow_dir": np.array(ad_l, dtype=np.int8),
+        "cooldown": np.array(cd_l, dtype=np.int8),
+    }
+
+
+def _compact_hit_record(hit: dict[str, Any]) -> dict[str, Any]:
+    sym = str(hit.get("symbol", "")).upper()
+    sig_spec = hit.get("sig_spec") if isinstance(hit.get("sig_spec"), dict) else {}
+    sl_spec = hit.get("sl_spec") if isinstance(hit.get("sl_spec"), dict) else {}
+    return {
+        "symbol": sym,
+        "asset_class": SYMBOL_ASSET_CLASS.get(sym, "Other"),
+        "timeframe": hit.get("timeframe"),
+        "family": sig_spec.get("family"),
+        "lookback": sig_spec.get("lookback"),
+        "threshold": sig_spec.get("threshold"),
+        "sl_spec": sl_spec,
+        "net_r": round(float(hit.get("net_r", 0.0)), 4),
+        "mean_r_yr": round(float(hit.get("mean_r_yr", 0.0)), 3),
+        "max_dd_r": round(float(hit.get("max_dd_r", 0.0)), 4),
+        "sharpe_est": round(float(hit.get("sharpe_est", 0.0)), 4),
+        "n_trades": int(hit.get("n_trades", 0)),
+        "plateau_pos_frac": round(float(hit.get("plateau_pos_frac", 0.0)), 3),
+        "plateau_score": round(float(hit.get("plateau_score", 0.0)), 4),
+    }
+
+
+def _write_colab_live_summary(
+    drive_cache: Path,
+    gpu_tier: str,
+    current_round: int,
+    rounds_total: int,
+    completed_chunks: int,
+    total_evals: int,
+    all_hits: Sequence[dict[str, Any]],
+    sweep_profile: str,
+    min_sharpe_arg: float | None,
+    elapsed_sec: float,
+) -> Path:
+    """Write lightweight `colab_live_summary.json` after every chunk for instant Drive monitoring."""
+    sorted_hits = sorted(all_hits, key=lambda r: float(r.get("plateau_score", 0.0)), reverse=True)
+    class_counts: dict[str, int] = {}
+    top_by_class: dict[str, list[dict[str, Any]]] = {}
+    top_by_symbol: dict[str, dict[str, Any]] = {}
+    for h in sorted_hits:
+        sym = str(h.get("symbol", "")).upper()
+        cls = SYMBOL_ASSET_CLASS.get(sym, "Other")
+        class_counts[cls] = class_counts.get(cls, 0) + 1
+        rec = _compact_hit_record(h)
+        cls_lst = top_by_class.setdefault(cls, [])
+        if len(cls_lst) < 2:
+            cls_lst.append(rec)
+        if sym and sym not in top_by_symbol:
+            top_by_symbol[sym] = rec
+
+    # Class-balanced top 10 summary (1 best per class first, then fill globally to 10)
+    top10_summary: list[dict[str, Any]] = []
+    seen_keys: set[tuple[str, Any, Any, float]] = set()
+    for cls in sorted(top_by_class.keys(), key=lambda c: top_by_class[c][0]["plateau_score"], reverse=True):
+        rec = top_by_class[cls][0]
+        k = (rec["symbol"], rec["timeframe"], rec["family"], rec["plateau_score"])
+        if k not in seen_keys:
+            top10_summary.append(rec)
+            seen_keys.add(k)
+            if len(top10_summary) >= 10:
+                break
+    if len(top10_summary) < 10:
+        for h in sorted_hits:
+            rec = _compact_hit_record(h)
+            k = (rec["symbol"], rec["timeframe"], rec["family"], rec["plateau_score"])
+            if k not in seen_keys:
+                top10_summary.append(rec)
+                seen_keys.add(k)
+                if len(top10_summary) >= 10:
+                    break
+
+    payload = {
+        "updated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "version": "v6",
+        "gpu_tier": str(gpu_tier),
+        "sweep_profile": sweep_profile,
+        "round": int(current_round),
+        "rounds_total": int(rounds_total),
+        "completed_chunks": int(completed_chunks),
+        "total_evals": int(total_evals),
+        "elapsed_sec": round(float(elapsed_sec), 2),
+        "min_sharpe_mode": "asset_class_aware_v6" if min_sharpe_arg is None else float(min_sharpe_arg),
+        "class_counts": class_counts,
+        "top10_summary": top10_summary,
+        "top_by_class": top_by_class,
+        "top_by_symbol": top_by_symbol,
+    }
+    out_path = drive_cache / "colab_live_summary.json"
+    text = json.dumps(payload, indent=2)
+    tmp_path = drive_cache / "colab_live_summary.json.tmp"
+    try:
+        tmp_path.write_text(text, encoding="utf-8")
+        tmp_path.replace(out_path)
+    except OSError:
+        out_path.write_text(text, encoding="utf-8")
+    return out_path
+
+
 def run_autonomous_self_training_gpu_loop(
     repo_dir: str | Path,
     drive_cache: str | Path,
     sweep_profile: str = "swing_30m_1d",
-    rounds: int = 2,
+    rounds: int = 3,
     lookbacks: Sequence[int] = (10, 14, 20, 28, 40, 55, 80, 120, 160),
     min_trades: int = 35,
-    min_sharpe: float = 0.75,
+    min_sharpe: float | None = None,
     disc_end_utc: str = DEFAULT_DISCOVERY_END_UTC,
     top_refine_targets: int = 12,
     gpu_profile: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Autonomous multi-round Discovery self-training GPU sweep + neighborhood refinement + journal.
+    """Autonomous 3-round Discovery self-training GPU sweep + class-balanced refinement + live monitor.
 
-    Round 1: Broad 31-family sweep across `targets` using GPU-auto-tuned SL/TP plateau grid.
-    Round 2+: Focuses denser SL/TP & threshold neighborhoods onto top Round-1 broad plateau
-              `(symbol, tf, family)` winners (strictly inside Discovery <= 2021-12-31 UTC).
-    Final: Runs CPU 50-digit Exact Decimal + causal EXP3/Macro-Regime verification and writes
-           `colab_self_learning_journal.md` and `phase4_colab_exact_parity_report.json`.
+    Backwards-compatible with Colab v4/v5 callers (`min_sharpe=<float>` honored verbatim;
+    `gpu_plateau_checkpoints_v4.sqlite` schema unchanged). When `min_sharpe=None`, applies
+    `default_min_sharpe_for_symbol(sym)` per asset class (FX/Metals 0.45, Index/Energy 0.60,
+    Crypto 0.85).
+
+    Round 1: Broad 37-family sweep across `targets` using GPU-auto-tuned SL/TP plateau grid.
+    Round 2: Class-balanced dense lookback/threshold/SL/TP refinement around Round 1 winners.
+    Round 3+: Micro-refinement (`0.05`-step ATR/pct SL neighborhood + denser TP/BE/Trail exits)
+              around top class-balanced Round 2 winners (strictly Discovery <= 2021-12-31 UTC).
+    Final: Runs CPU 50-digit Exact Decimal + causal EXP3/Macro/optional Phase 6 Meta-Brain audit,
+           writes `colab_live_summary.json` after EVERY chunk, `colab_self_learning_journal.md`,
+           and `phase4_colab_exact_parity_report.json`.
     """
     t_start = time.perf_counter()
     prof = gpu_profile or detect_colab_gpu_profile()
@@ -2089,6 +2444,7 @@ def run_autonomous_self_training_gpu_loop(
     dcache = Path(drive_cache)
     dcache.mkdir(parents=True, exist_ok=True)
     ckpt_db = dcache / "gpu_plateau_checkpoints_v4.sqlite"
+    live_summary_path = dcache / "colab_live_summary.json"
     targets = build_sweep_targets(root, profile=sweep_profile)
 
     n_sl_a = int(prof["n_sl_atr"])
@@ -2096,98 +2452,216 @@ def run_autonomous_self_training_gpu_loop(
     n_tp = int(prof["n_tp"])
     chunk_cfg = int(prof["chunk_configs"])
     inc_ptp = bool(prof["include_ptp"])
+    tier = str(prof["tier"])
+    ms_desc = "asset-class-aware (FX/Metals=0.45, Idx/Energy=0.60, Crypto=0.85)" if min_sharpe is None else f"{float(min_sharpe):.2f}"
 
     print(
-        f"=== PROJECT XAU v4 AUTONOMOUS SELF-TRAINING LOOP | GPU={prof['tier']} ({prof['gpu_name']}, "
+        f"=== PROJECT XAU v6 AUTONOMOUS SELF-TRAINING LOOP | GPU={tier} ({prof['gpu_name']}, "
         f"{prof['vram_gb']}GB) | profile={sweep_profile} | rounds={rounds} | targets={len(targets)} ==="
     )
-    print(f"    Batch={chunk_cfg:,} | SL={n_sl_a}+{n_sl_p} | TP={n_tp} (partial={inc_ptp}) | Discovery <= {disc_end_utc}")
+    print(f"    Batch={chunk_cfg:,} | SL={n_sl_a}+{n_sl_p} | TP={n_tp} (partial={inc_ptp}) | min_sharpe={ms_desc} | Discovery <= {disc_end_utc}")
 
     round_logs: list[dict[str, Any]] = []
     all_hits: list[dict[str, Any]] = []
     total_evals = 0
+    completed_chunks = 0
 
-    # Round 1: Broad 31-family sweep
+    def _chunk_tag(rnd: int, sym: str, tf: str, detail: str, eff_ms: float) -> str:
+        # Preserve exact v4/v5 tag format when caller passes an explicit float min_sharpe
+        if min_sharpe is not None:
+            return f"v4r{rnd}_{sym}_{tf}_{detail}"
+        return f"v6r{rnd}_{sym}_{tf}_{detail}_ms{int(round(eff_ms * 100))}"
+
+    # Round 1: Broad 37-family sweep
     exits_r1 = build_gpu_massive_exit_grid(n_tp=n_tp, include_partial_tp=inc_ptp)
     r1_evals = 0
     r1_hits: list[dict[str, Any]] = []
     for sym, tf, pq_path in targets:
         if not pq_path.exists():
             continue
+        eff_ms = default_min_sharpe_for_symbol(sym) if min_sharpe is None else float(min_sharpe)
         bdict, bdata = resample_parquet_discovery(pq_path, tf, disc_end_utc=disc_end_utc)
         min_sl = float(GPU_ASSET_COSTS[sym]["min_sl"])
-        sig_mat, sig_specs = build_colab_31_family_signals(
+        sig_mat, sig_specs = build_colab_37_family_signals(
             bdata, lookbacks=lookbacks, thresholds=(1.0,), include_zscore_mr=True,
             repo_dir=root, min_sl_dist=min_sl,
         )
         sl_mat, sl_specs = build_colab_sl_matrix(bdict["close"], bdict["atr"], min_sl=min_sl, n_atr=n_sl_a, n_pct=n_sl_p)
-        tag = f"v4r1_{sym}_{tf}_{sweep_profile}_s{len(sig_specs)}_sl{len(sl_specs)}_e{len(exits_r1['tp_r'])}"
+        tag = _chunk_tag(1, sym, tf, f"{sweep_profile}_s{len(sig_specs)}_sl{len(sl_specs)}_e{len(exits_r1['tp_r'])}", eff_ms)
         res = run_cupy_fp32_multi_asset_sweep(
             symbol=sym, bars_dict=bdict, sig_mat=sig_mat, sl_mat=sl_mat, exits=exits_r1,
-            chunk_configs=chunk_cfg, min_trades=min_trades, min_sharpe=min_sharpe,
+            chunk_configs=chunk_cfg, min_trades=min_trades, min_sharpe=eff_ms,
             checkpoint_db=ckpt_db, chunk_tag=tag, timeframe=tf,
             sig_specs=sig_specs, sl_specs=sl_specs,
         )
-        r1_evals += int(res["total_evals"])
+        ev = int(res["total_evals"])
+        r1_evals += ev
+        total_evals += ev
+        completed_chunks += 1
         top_t = res["top50"][:8]
         r1_hits.extend(top_t)
         all_hits.extend(top_t)
+        live_summary_path = _write_colab_live_summary(
+            drive_cache=dcache, gpu_tier=tier, current_round=1, rounds_total=rounds,
+            completed_chunks=completed_chunks, total_evals=total_evals, all_hits=all_hits,
+            sweep_profile=sweep_profile, min_sharpe_arg=min_sharpe,
+            elapsed_sec=time.perf_counter() - t_start,
+        )
         status_s = "CACHED" if res.get("skipped_cached") else f"{res['evals_per_sec']:,.0f} bt/s"
-        print(f"  [R1 {sym:7s} {tf:3s}] {res['total_evals']:,} bt ({status_s}) | plateaus={len(res['top50'])}")
+        print(f"  [R1 {sym:7s} {tf:3s}] ms={eff_ms:.2f} | {ev:,} bt ({status_s}) | plateaus={len(res['top50'])}")
 
-    total_evals += r1_evals
-    round_logs.append({"round": 1, "kind": "broad_31_family", "evals": r1_evals, "hits_kept": len(r1_hits)})
+    round_logs.append({"round": 1, "kind": "broad_37_family", "evals": r1_evals, "hits_kept": len(r1_hits)})
 
-    # Round 2+: Self-training neighborhood refinement on top broad plateau (symbol, tf, family) winners
+    # Round 2+: Class-balanced neighborhood refinement (R2) and 0.05-step micro-refinement (R3+)
     prev_hits = sorted(r1_hits, key=lambda x: float(x.get("plateau_score", 0.0)), reverse=True)
     for rnd in range(2, max(1, rounds) + 1):
-        # Group top winning families per (symbol, tf)
-        fam_by_stf: dict[tuple[str, str], list[str]] = {}
-        for h in prev_hits:
-            stf = (str(h["symbol"]).upper(), str(h["timeframe"]))
-            fm = str(h["sig_spec"]["family"])
-            lst = fam_by_stf.setdefault(stf, [])
-            if fm not in lst and len(lst) < 4:
-                lst.append(fm)
-        ranked_stfs = list(fam_by_stf.keys())[:top_refine_targets]
+        is_micro = rnd >= 3
+        ranked_stfs, fam_by_stf = _select_class_balanced_targets(
+            prev_hits,
+            top_refine_targets=top_refine_targets,
+            max_fams_per_stf=3 if is_micro else 4,
+            min_per_class=2,
+        )
         if not ranked_stfs:
             break
-        n_tp_ref = min(64, n_tp + 16)
-        exits_ref = build_gpu_massive_exit_grid(n_tp=n_tp_ref, include_partial_tp=inc_ptp)
-        dense_lbs = tuple(sorted({max(6, lb + d) for lb in lookbacks[:6] for d in (-4, -2, 0, 2, 4)}))
-        dense_ths = (0.75, 0.90, 1.00, 1.15, 1.30, 1.50)
+
+        cls_picked: dict[str, int] = {}
+        for s_p, _ in ranked_stfs:
+            c_p = SYMBOL_ASSET_CLASS.get(s_p, "Other")
+            cls_picked[c_p] = cls_picked.get(c_p, 0) + 1
+        print(f"  [R{rnd} TARGETS] {len(ranked_stfs)} class-balanced targets: {cls_picked}")
+
         rnd_evals = 0
         rnd_hits: list[dict[str, Any]] = []
-        for sym, tf in ranked_stfs:
-            pq_path = resolve_asset_parquet_path(root, sym)
-            if not pq_path.exists():
-                continue
-            bdict, bdata = resample_parquet_discovery(pq_path, tf, disc_end_utc=disc_end_utc)
-            min_sl = float(GPU_ASSET_COSTS[sym]["min_sl"])
-            win_fams = fam_by_stf[(sym, tf)]
-            sig_mat, sig_specs = build_colab_31_family_signals(
-                bdata, lookbacks=dense_lbs, thresholds=dense_ths, include_zscore_mr=True,
-                repo_dir=root, min_sl_dist=min_sl, only_families=win_fams,
-            )
-            sl_mat, sl_specs = build_colab_sl_matrix(
-                bdict["close"], bdict["atr"], min_sl=min_sl,
-                n_atr=min(48, n_sl_a + 12), n_pct=min(16, n_sl_p + 4),
-            )
-            tag = f"v4r{rnd}_{sym}_{tf}_f{len(win_fams)}_s{len(sig_specs)}_sl{len(sl_specs)}_e{len(exits_ref['tp_r'])}"
-            res = run_cupy_fp32_multi_asset_sweep(
-                symbol=sym, bars_dict=bdict, sig_mat=sig_mat, sl_mat=sl_mat, exits=exits_ref,
-                chunk_configs=chunk_cfg, min_trades=min_trades, min_sharpe=min_sharpe,
-                checkpoint_db=ckpt_db, chunk_tag=tag, timeframe=tf,
-                sig_specs=sig_specs, sl_specs=sl_specs,
-            )
-            rnd_evals += int(res["total_evals"])
-            top_t = res["top50"][:8]
-            rnd_hits.extend(top_t)
-            all_hits.extend(top_t)
-            print(f"  [R{rnd} REFINE {sym:7s} {tf:3s}] fams={win_fams} | {res['total_evals']:,} bt | plateaus={len(res['top50'])}")
+        if not is_micro:
+            n_tp_ref = min(64, n_tp + 16)
+            exits_ref = build_gpu_massive_exit_grid(n_tp=n_tp_ref, include_partial_tp=inc_ptp)
+            dense_lbs = tuple(sorted({max(6, lb + d) for lb in lookbacks[:6] for d in (-4, -2, 0, 2, 4)}))
+            dense_ths = (0.75, 0.90, 1.00, 1.15, 1.30, 1.50)
+            for sym, tf in ranked_stfs:
+                pq_path = resolve_asset_parquet_path(root, sym)
+                if not pq_path.exists():
+                    continue
+                eff_ms = default_min_sharpe_for_symbol(sym) if min_sharpe is None else float(min_sharpe)
+                bdict, bdata = resample_parquet_discovery(pq_path, tf, disc_end_utc=disc_end_utc)
+                min_sl = float(GPU_ASSET_COSTS[sym]["min_sl"])
+                win_fams = fam_by_stf[(sym, tf)]
+                sig_mat, sig_specs = build_colab_37_family_signals(
+                    bdata, lookbacks=dense_lbs, thresholds=dense_ths, include_zscore_mr=True,
+                    repo_dir=root, min_sl_dist=min_sl, only_families=win_fams,
+                )
+                sl_mat, sl_specs = build_colab_sl_matrix(
+                    bdict["close"], bdict["atr"], min_sl=min_sl,
+                    n_atr=min(48, n_sl_a + 12), n_pct=min(16, n_sl_p + 4),
+                )
+                tag = _chunk_tag(rnd, sym, tf, f"f{len(win_fams)}_s{len(sig_specs)}_sl{len(sl_specs)}_e{len(exits_ref['tp_r'])}", eff_ms)
+                res = run_cupy_fp32_multi_asset_sweep(
+                    symbol=sym, bars_dict=bdict, sig_mat=sig_mat, sl_mat=sl_mat, exits=exits_ref,
+                    chunk_configs=chunk_cfg, min_trades=min_trades, min_sharpe=eff_ms,
+                    checkpoint_db=ckpt_db, chunk_tag=tag, timeframe=tf,
+                    sig_specs=sig_specs, sl_specs=sl_specs,
+                )
+                ev = int(res["total_evals"])
+                rnd_evals += ev
+                total_evals += ev
+                completed_chunks += 1
+                top_t = res["top50"][:8]
+                rnd_hits.extend(top_t)
+                all_hits.extend(top_t)
+                live_summary_path = _write_colab_live_summary(
+                    drive_cache=dcache, gpu_tier=tier, current_round=rnd, rounds_total=rounds,
+                    completed_chunks=completed_chunks, total_evals=total_evals, all_hits=all_hits,
+                    sweep_profile=sweep_profile, min_sharpe_arg=min_sharpe,
+                    elapsed_sec=time.perf_counter() - t_start,
+                )
+                print(f"  [R{rnd} REFINE {sym:7s} {tf:3s}] ms={eff_ms:.2f} | fams={win_fams} | {ev:,} bt | plateaus={len(res['top50'])}")
+            round_logs.append({"round": rnd, "kind": "neighborhood_refine", "evals": rnd_evals, "targets_refined": len(ranked_stfs), "hits_kept": len(rnd_hits)})
+        else:
+            # Round 3+: 0.05-step ATR/pct SL micro-refinement + denser TP/BE/Trail exits
+            n_tp_r3 = 12 if tier == "CPU" else (16 if (tier == "T4" or inc_ptp) else 20)
+            be_r3 = (0.0, 0.75, 1.0, 1.25, 1.5, 2.0) if tier in ("CPU", "T4") else (0.0, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5)
+            tr_r3 = (0.0, 1.25, 1.5, 1.75, 2.0, 2.5, 3.5) if tier in ("CPU", "T4") else (0.0, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0, 3.5)
+            for sym, tf in ranked_stfs:
+                pq_path = resolve_asset_parquet_path(root, sym)
+                if not pq_path.exists():
+                    continue
+                eff_ms = default_min_sharpe_for_symbol(sym) if min_sharpe is None else float(min_sharpe)
+                bdict, bdata = resample_parquet_discovery(pq_path, tf, disc_end_utc=disc_end_utc)
+                min_sl = float(GPU_ASSET_COSTS[sym]["min_sl"])
+                win_fams = fam_by_stf[(sym, tf)]
+                stf_anchors = [
+                    h for h in prev_hits
+                    if str(h.get("symbol", "")).upper() == sym and str(h.get("timeframe", "")) == tf
+                ][:6]
 
-        total_evals += rnd_evals
-        round_logs.append({"round": rnd, "kind": "neighborhood_refine", "evals": rnd_evals, "targets_refined": len(ranked_stfs), "hits_kept": len(rnd_hits)})
+                lb_anchors: list[int] = []
+                th_anchors: list[float] = []
+                tp_anchors: list[float] = []
+                for ah in stf_anchors:
+                    sp = ah.get("sig_spec") if isinstance(ah.get("sig_spec"), dict) else {}
+                    if "lookback" in sp:
+                        lb_i = int(sp["lookback"])
+                        if lb_i not in lb_anchors and len(lb_anchors) < 2:
+                            lb_anchors.append(lb_i)
+                    if "threshold" in sp:
+                        th_f = round(float(sp["threshold"]), 4)
+                        if all(abs(th_f - x) > 1e-6 for x in th_anchors) and len(th_anchors) < 2:
+                            th_anchors.append(th_f)
+                    ep_a = ah.get("exit_params") if isinstance(ah.get("exit_params"), dict) else {}
+                    tp_v = float(ep_a.get("tp_r", 0.0))
+                    if tp_v > 0.0:
+                        tp_anchors.append(tp_v)
+
+                if lb_anchors:
+                    micro_lbs = tuple(sorted({max(4, lb - 2) + k for lb in lb_anchors for k in range(5)}))
+                else:
+                    micro_lbs = tuple(lookbacks[:2])
+                if th_anchors:
+                    micro_ths = tuple(sorted({round(max(0.40, th - 0.10) + 0.05 * k, 4) for th in th_anchors for k in range(5)}))
+                else:
+                    micro_ths = (0.90, 1.00, 1.10)
+
+                sig_mat, sig_specs = build_colab_37_family_signals(
+                    bdata, lookbacks=micro_lbs, thresholds=micro_ths, include_zscore_mr=True,
+                    repo_dir=root, min_sl_dist=min_sl, only_families=win_fams,
+                )
+                sl_mat, sl_specs = _build_micro_refinement_sl_matrix(
+                    bdict["close"], bdict["atr"], min_sl=min_sl, anchor_hits=stf_anchors, step=0.05,
+                )
+                exits_micro = build_gpu_micro_exit_grid(
+                    anchor_tp_min=min(tp_anchors) if tp_anchors else None,
+                    anchor_tp_max=max(tp_anchors) if tp_anchors else None,
+                    n_tp=n_tp_r3,
+                    be_opts=be_r3,
+                    tr_opts=tr_r3,
+                    include_partial_tp=inc_ptp,
+                )
+                tag = _chunk_tag(rnd, sym, tf, f"f{len(win_fams)}_s{len(sig_specs)}_sl{len(sl_specs)}_e{len(exits_micro['tp_r'])}", eff_ms)
+                res = run_cupy_fp32_multi_asset_sweep(
+                    symbol=sym, bars_dict=bdict, sig_mat=sig_mat, sl_mat=sl_mat, exits=exits_micro,
+                    chunk_configs=chunk_cfg, min_trades=min_trades, min_sharpe=eff_ms,
+                    checkpoint_db=ckpt_db, chunk_tag=tag, timeframe=tf,
+                    sig_specs=sig_specs, sl_specs=sl_specs,
+                )
+                ev = int(res["total_evals"])
+                rnd_evals += ev
+                total_evals += ev
+                completed_chunks += 1
+                top_t = res["top50"][:8]
+                rnd_hits.extend(top_t)
+                all_hits.extend(top_t)
+                live_summary_path = _write_colab_live_summary(
+                    drive_cache=dcache, gpu_tier=tier, current_round=rnd, rounds_total=rounds,
+                    completed_chunks=completed_chunks, total_evals=total_evals, all_hits=all_hits,
+                    sweep_profile=sweep_profile, min_sharpe_arg=min_sharpe,
+                    elapsed_sec=time.perf_counter() - t_start,
+                )
+                print(
+                    f"  [R{rnd} MICRO-0.05 {sym:7s} {tf:3s}] ms={eff_ms:.2f} | fams={win_fams} | "
+                    f"sl={len(sl_specs)} | e={len(exits_micro['tp_r'])} | {ev:,} bt | plateaus={len(res['top50'])}"
+                )
+            round_logs.append({"round": rnd, "kind": "micro_refine_005", "evals": rnd_evals, "targets_refined": len(ranked_stfs), "hits_kept": len(rnd_hits)})
+
         if rnd_hits:
             prev_hits = sorted(prev_hits + rnd_hits, key=lambda x: float(x.get("plateau_score", 0.0)), reverse=True)
 
@@ -2195,7 +2669,7 @@ def run_autonomous_self_training_gpu_loop(
     hits_path = dcache / "phase4_colab_plateau_hits.json"
     hits_path.write_text(json.dumps(all_hits, indent=2), encoding="utf-8")
 
-    # Round 3 / Final: CPU Exact Decimal + Discovery Causal Macro-EXP3 audit
+    # Final: CPU Exact Decimal + Discovery Causal EXP3/Macro/optional Phase 6 Meta-Brain audit
     report_path = dcache / "phase4_colab_exact_parity_report.json"
     parity_report = verify_plateau_hits_exact_decimal_and_causal_exp3(
         hits_path=hits_path,
@@ -2209,11 +2683,12 @@ def run_autonomous_self_training_gpu_loop(
     # Emit Self-Learning Journal Markdown to Google Drive
     journal_path = dcache / "colab_self_learning_journal.md"
     j_lines = [
-        "# PROJECT XAU v4 — Colab Autonomous Self-Training Journal",
+        "# PROJECT XAU v6 — Colab Autonomous Self-Training Journal",
         "",
-        f"- **GPU Profile**: `{prof['tier']}` (`{prof['gpu_name']}`, `{prof['vram_gb']} GB VRAM`)",
-        f"- **Profile**: `{sweep_profile}` | **Discovery Cutoff**: `{disc_end_utc} UTC` (2022–2026 UNTOUCHED)",
-        f"- **Total GPU Evaluations**: `{total_evals:,}` in `{time.perf_counter() - t_start:.1f}s`",
+        f"- **GPU Profile**: `{tier}` (`{prof['gpu_name']}`, `{prof['vram_gb']} GB VRAM`)",
+        f"- **Profile**: `{sweep_profile}` | **Min Sharpe Mode**: `{ms_desc}` | **Discovery Cutoff**: `{disc_end_utc} UTC` (2022–2026 UNTOUCHED)",
+        f"- **Total GPU Evaluations**: `{total_evals:,}` across `{completed_chunks}` chunks in `{time.perf_counter() - t_start:.1f}s`",
+        f"- **Live Summary JSON**: `{live_summary_path.name}`",
         f"- **DSR Lucky-Max Null Sharpe (18y)**: `{expected_lucky_max_sharpe(max(total_evals, 2), 18.0):.3f}`",
         "",
         "## Rounds Summary",
@@ -2228,15 +2703,20 @@ def run_autonomous_self_training_gpu_loop(
         "## Top Verified Plateau Families (Discovery Only)",
         "",
         f"- Verified sleeves: `{parity_report.get('n_hits_verified', 0)}`",
-        f"- Causal Macro-EXP3 Discovery summary: `{json.dumps(parity_report.get('causal_macro_ensemble_discovery_summary', {}))}`",
+        f"- Causal Macro-EXP3 v4 Discovery summary: `{json.dumps(parity_report.get('causal_macro_ensemble_discovery_summary', {}))}`",
+        f"- Causal Macro-Crisis EXP3 v5 Discovery summary: `{json.dumps(parity_report.get('causal_macro_crisis_exp3_discovery_summary', {}))}`",
+        f"- Causal Self-Healing Meta-Brain v6 Discovery summary: `{json.dumps(parity_report.get('causal_self_healing_meta_brain_discovery_summary', {}))}`",
     ])
     journal_path.write_text("\n".join(j_lines) + "\n", encoding="utf-8")
 
     return {
+        "version": "v6",
         "gpu_profile": prof,
         "total_evals": total_evals,
+        "completed_chunks": completed_chunks,
         "round_logs": round_logs,
         "hits_path": str(hits_path),
+        "live_summary_path": str(live_summary_path),
         "report_path": str(report_path),
         "journal_path": str(journal_path),
         "parity_report": parity_report,
@@ -2404,14 +2884,71 @@ def run_cpu_self_test(repo_dir: str | Path | None = None) -> dict[str, Any]:
         )
         assert np.array_equal(rec_sig, sig37[p_idx]), f"{src_chk} reconstruction mismatch!"
 
+    # 8. Check Colab v6 asset-class-aware thresholds, class-balanced target selection,
+    #    0.05-step micro SL/exit refinement, and colab_live_summary.json writer
+    import tempfile
+
+    for sym, spec in ASSET_SPECS.items():
+        assert SYMBOL_ASSET_CLASS[sym] == spec.asset_class, f"Class mismatch for {sym}: {SYMBOL_ASSET_CLASS.get(sym)} vs {spec.asset_class}"
+    assert default_min_sharpe_for_symbol("EURUSD") == 0.45
+    assert default_min_sharpe_for_symbol("USDJPY") == 0.45
+    assert default_min_sharpe_for_symbol("USDCAD") == 0.45
+    assert default_min_sharpe_for_symbol("GBPJPY") == 0.45
+    assert default_min_sharpe_for_symbol("AUDJPY") == 0.45
+    assert default_min_sharpe_for_symbol("XAUUSD") == 0.45
+    assert default_min_sharpe_for_symbol("SPXUSD") == 0.60
+    assert default_min_sharpe_for_symbol("NSXUSD") == 0.60
+    assert default_min_sharpe_for_symbol("BCOUSD") == 0.60
+    assert default_min_sharpe_for_symbol("BTCUSDT") == 0.85
+    assert default_min_sharpe_for_symbol("ETHUSDT") == 0.85
+    assert default_min_sharpe_for_symbol("UNKNOWN_SYM") == 0.55
+
+    synth_hits = [
+        {"symbol": "BTCUSDT", "timeframe": tf, "plateau_score": 50.0 - i, "sharpe_est": 2.0, "net_r": 40.0, "mean_r_yr": 8.0, "max_dd_r": 3.0, "n_trades": 60, "plateau_pos_frac": 1.0, "sig_spec": {"family": "donchian_breakout", "lookback": 20}, "sl_spec": {"type": "atr_mult", "value": 1.5}, "exit_params": {"tp_r": 3.0}}
+        for i, tf in enumerate(("1H", "2H", "4H", "8H", "12H", "1D"))
+    ] + [
+        {"symbol": s, "timeframe": "4H", "plateau_score": 5.0 - i * 0.1, "sharpe_est": 0.9, "net_r": 25.0, "mean_r_yr": 2.0, "max_dd_r": 4.0, "n_trades": 80, "plateau_pos_frac": 0.9, "sig_spec": {"family": "ema_cross", "lookback": 40}, "sl_spec": {"type": "atr_mult", "value": 1.8}, "exit_params": {"tp_r": 2.5}}
+        for i, s in enumerate(("EURUSD", "USDJPY", "XAUUSD", "SPXUSD", "BCOUSD"))
+    ]
+    bal_stfs, _ = _select_class_balanced_targets(synth_hits, top_refine_targets=6, min_per_class=1)
+    bal_classes = {SYMBOL_ASSET_CLASS[s] for s, _ in bal_stfs}
+    assert bal_classes == {"Crypto", "FX_Major", "FX_Carry", "Metals", "US_Index", "Energy"}, f"Imbalanced targets: {bal_stfs}"
+
+    micro_sl, micro_sl_specs = _build_micro_refinement_sl_matrix(
+        bars.close, atr32, min_sl=0.10, anchor_hits=[{"plateau_score": 10.0, "sl_spec": {"type": "atr_mult", "value": 1.5}}, {"plateau_score": 8.0, "sl_spec": {"type": "pct_close", "value": 1.0}}], step=0.05,
+    )
+    atr_step_vals = [sp["value"] for sp in micro_sl_specs if sp["type"] == "atr_mult"]
+    assert len(atr_step_vals) >= 11 and all(abs((atr_step_vals[i + 1] - atr_step_vals[i]) - 0.05) < 1e-4 for i in range(len(atr_step_vals) - 1))
+    assert micro_sl.dtype == np.float32
+    micro_exits = build_gpu_micro_exit_grid(anchor_tp_min=2.0, anchor_tp_max=3.5, n_tp=12)
+    assert micro_exits["tp_r"].dtype == np.float32 and len(micro_exits["tp_r"]) == 12 * 6 * 7 * 4 * 4
+
+    with tempfile.TemporaryDirectory() as tmpd:
+        ls_path = _write_colab_live_summary(
+            drive_cache=Path(tmpd), gpu_tier=gpu_prof["tier"], current_round=1, rounds_total=3,
+            completed_chunks=2, total_evals=123_456, all_hits=synth_hits,
+            sweep_profile="quick_demo", min_sharpe_arg=None, elapsed_sec=1.25,
+        )
+        ls_data = json.loads(ls_path.read_text(encoding="utf-8"))
+        assert ls_data["version"] == "v6" and ls_data["completed_chunks"] == 2 and ls_data["total_evals"] == 123_456
+        assert len(ls_data["top10_summary"]) == 10 and "updated_utc" in ls_data
+
     summary = {
         "status": "PASS",
-        "version": "v5",
+        "version": "v6",
         "gpu_tier_detected": gpu_prof["tier"],
         "n_timeframes": len(ALL_25_TIMEFRAMES),
         "n_assets": len(GPU_ASSET_COSTS),
         "n_signal_families_37": len(fams37),
         "exit_grid_size": len(exits["tp_r"]),
+        "micro_exit_grid_size": len(micro_exits["tp_r"]),
+        "min_sharpe_defaults": {
+            "EURUSD": default_min_sharpe_for_symbol("EURUSD"),
+            "SPXUSD": default_min_sharpe_for_symbol("SPXUSD"),
+            "BTCUSDT": default_min_sharpe_for_symbol("BTCUSDT"),
+            "fallback": default_min_sharpe_for_symbol("UNKNOWN_SYM"),
+        },
+        "class_balanced_classes_kept": len(bal_classes),
         "plateau_needle_score": float(psc2[1, 1]),
         "plateau_broad_score": round(float(psc2[5, 5]), 4),
         "jump_vs_walk_sharpe_diff": round(abs(float(r_jump["sharpe_est"]) - float(r_walk["sharpe_est"])), 8),

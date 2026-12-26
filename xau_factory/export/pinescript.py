@@ -62,10 +62,19 @@ def export_to_pinescript_v5(genome: StrategyGenome, status_label: str = "RESEARC
     allow_s = bool(genome.short_conditions.get("enabled", True))
     risk_pct = float(genome.risk_management.get("risk_pct", 0.01)) * 100.0
 
+    lb_raw = genome.entry_model.get("lookback")
+    lb_custom = int(lb_raw) if lb_raw is not None else None
+
     # Generate Pine entry expression block
     if fam == "ema_cross":
-        sig_block = """emaFast = ta.ema(close, 12)
-emaSlow = ta.ema(close, 50)
+        if lb_custom is not None:
+            fast_len = max(5, lb_custom // 3)
+            slow_len = lb_custom
+        else:
+            fast_len = 12
+            slow_len = 50
+        sig_block = f"""emaFast = ta.ema(close, {fast_len})
+emaSlow = ta.ema(close, {slow_len})
 longSig  = ta.crossover(emaFast, emaSlow)
 shortSig = ta.crossunder(emaFast, emaSlow)"""
     elif fam == "macd_mom":
@@ -73,11 +82,22 @@ shortSig = ta.crossunder(emaFast, emaSlow)"""
 longSig  = ta.crossover(macdLine, sigLine)
 shortSig = ta.crossunder(macdLine, sigLine)"""
     elif fam == "donchian_breakout" or fam == "donchian_40" or fam == "hurst_breakout":
-        lb = 40 if fam == "donchian_40" else 20
+        if fam == "donchian_breakout" and lb_custom is not None:
+            lb = lb_custom
+        else:
+            lb = 40 if fam == "donchian_40" else 20
         sig_block = f"""hh = ta.highest(high[1], {lb})
 ll = ta.lowest(low[1], {lb})
 longSig  = close > hh
 shortSig = close < ll"""
+    elif fam == "zscore_mr":
+        lb_z = lb_custom if lb_custom is not None else 20
+        z_th = float(genome.entry_model.get("threshold", genome.entry_model.get("z_thresh", 2.0)))
+        sig_block = f"""muZ = ta.sma(close, {lb_z})
+sdZ = ta.stdev(close, {lb_z}, biased=true)
+zVal = sdZ > 1e-12 ? (close - muZ) / sdZ : 0.0
+longSig  = zVal < -{z_th:.2f}
+shortSig = zVal > {z_th:.2f}"""
     elif fam == "rsi_reversion":
         ob = min(82.0, 62.0 + thresh * 6.0)
         os_ = max(18.0, 38.0 - thresh * 6.0)
