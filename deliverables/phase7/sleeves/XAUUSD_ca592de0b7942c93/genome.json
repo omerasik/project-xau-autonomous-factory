@@ -1,0 +1,72 @@
+{
+  "adaptation_model": {
+    "enabled": false
+  },
+  "confirmation_filters": [
+    {
+      "enabled": true,
+      "kind": "htf_trend_align",
+      "tf": "1D"
+    }
+  ],
+  "entry_model": {
+    "family": "donchian_breakout",
+    "lookback": 80,
+    "threshold": 1.0
+  },
+  "exit_model": {
+    "be_enabled": false,
+    "be_offset_r": 0.0,
+    "be_on_partial": false,
+    "be_trigger_r": 0.0,
+    "max_hold_bars": 0,
+    "partial_enabled": false,
+    "partial_tp_frac": 0.0,
+    "partial_tp_r": 0.0,
+    "time_enabled": false,
+    "trail_enabled": true,
+    "trail_mult": 2.5,
+    "trail_start_r": 0.0,
+    "use_regime_exit": false,
+    "use_signal_exit": true
+  },
+  "genome_id": "ca592de0b7942c93",
+  "long_conditions": {
+    "enabled": true
+  },
+  "market_regime": {
+    "enabled": false
+  },
+  "math_features": {},
+  "position_management": {
+    "cooldown_bars": 0,
+    "order_offset_atr": 0.0,
+    "order_type": 0
+  },
+  "risk_management": {
+    "initial_capital": 100000.0,
+    "leverage": 30.0,
+    "min_sl_dist": 0.1,
+    "risk_pct": 0.01,
+    "symbol": "XAUUSD"
+  },
+  "session_filter": {
+    "session": "ALL_NON_ROLLOVER"
+  },
+  "short_conditions": {
+    "enabled": true
+  },
+  "stop_loss_model": {
+    "lookback": 20,
+    "model": "volatility_gk",
+    "param": 2.5
+  },
+  "take_profit_model": {
+    "enabled": false
+  },
+  "timeframe": {
+    "entry_tf": "3H",
+    "regime_tf": "4H",
+    "risk_tf": "3H"
+  }
+}

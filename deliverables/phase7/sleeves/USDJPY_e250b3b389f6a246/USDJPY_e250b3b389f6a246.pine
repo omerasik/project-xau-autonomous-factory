@@ -1,0 +1,85 @@
+//@version=5
+// PROJECT XAU — Exported Strategy Genome: e250b3b389f6a246
+// Status: PHASE7_WFO_RESEARCH (Do NOT deploy live capital without explicit owner approval & independent verification)
+// Entry Family: cross_horizon_tsmom_volscale | Formula: cross_horizon_tsmom_volscale
+// Entry TF: 2H | Regime HTF: 4H | Session: ASIA
+// SL Model: donchian_hh_ll (param=2.5) | TP: 4.0R
+strategy("PROJECT_XAU_e250b3b389f6a246", overlay=true, initial_capital=100000, currency=currency.USD,
+     commission_type=strategy.commission.cash_per_contract, commission_value=0.07,
+     slippage=15, calc_on_every_tick=false, process_orders_on_close=false)
+
+riskPct      = input.float(1.00, "Risk Per Trade (%)", minval=0.1, maxval=5.0, step=0.1)
+slParam      = input.float(2.500, "SL Parameter (donchian_hh_ll)", minval=0.1, step=0.1)
+tpEnabled    = input.bool(true, "Enable Fixed TP (R)")
+tpR          = input.float(4.00, "Take Profit (R)", minval=0.25, step=0.1)
+beEnabled    = input.bool(false, "Enable Break-Even")
+beTriggerR   = input.float(0.00, "Break-Even Trigger (R)", minval=0.5, step=0.25)
+trailEnabled = input.bool(false, "Enable ATR Trailing")
+trailMult    = input.float(0.00, "Trailing ATR Mult", minval=0.5, step=0.25)
+timeEnabled  = input.bool(true, "Enable Time Exit")
+maxHoldBars  = input.int(16, "Max Hold Bars", minval=1)
+allowLong    = input.bool(true, "Allow Long")
+allowShort   = input.bool(true, "Allow Short")
+sessInput    = input.session("0900-1800", "Session Filter (ASIA)")
+
+// DST-accurate session mask
+inSession = not na(time(timeframe.period, sessInput, "Asia/Tokyo"))
+
+// Strictly causal closed HTF trend (index [1] + lookahead_off!)
+htfEmaFast = request.security(syminfo.tickerid, "240", ta.ema(close, 20)[1], lookahead=barmerge.lookahead_off)
+htfEmaSlow = request.security(syminfo.tickerid, "240", ta.ema(close, 50)[1], lookahead=barmerge.lookahead_off)
+htfTrend   = htfEmaFast > htfEmaSlow ? 1 : -1
+
+atr14  = ta.atr(14)
+slDist = math.max(2.5000 * 0.5 * (ta.highest(high[1], 20) - ta.lowest(low[1], 20)), 0.10)
+
+sigT = math.max(ta.stdev(math.log(close / close[1]), 40), 1e-6)
+t20  = math.log(close / close[20])  / (sigT * math.sqrt(20))
+t60  = math.log(close / close[60])  / (sigT * math.sqrt(60))
+t120 = math.log(close / close[120]) / (sigT * math.sqrt(120))
+tsComp = 0.25 * math.tanh(0.45 * t20) + 0.35 * math.tanh(0.45 * t60) + 0.40 * math.tanh(0.45 * t120)
+longSig  = ta.crossover(tsComp, 0.45) and t60 > 0.15
+shortSig = ta.crossunder(tsComp, -0.45) and t60 < -0.15
+
+var float entryPx = na
+var float initSL  = na
+var float curSL   = na
+var float initSlD = na
+var int   entBar  = na
+
+if strategy.position_size == 0 and inSession
+    qty = (strategy.equity * (riskPct / 100.0)) / (slDist + 0.67)
+    if allowLong and longSig
+        entryPx := close
+        initSlD := slDist
+        initSL  := close - slDist
+        curSL   := initSL
+        entBar  := bar_index
+        strategy.entry("L", strategy.long, qty=qty)
+    else if allowShort and shortSig
+        entryPx := close
+        initSlD := slDist
+        initSL  := close + slDist
+        curSL   := initSL
+        entBar  := bar_index
+        strategy.entry("S", strategy.short, qty=qty)
+
+if strategy.position_size > 0
+    if beEnabled and (high - entryPx) >= beTriggerR * initSlD
+        curSL := math.max(curSL, entryPx + 0.05 * initSlD)
+    if trailEnabled
+        curSL := math.max(curSL, high - trailMult * atr14)
+    tpLvl = tpEnabled ? (entryPx + tpR * initSlD) : na
+    strategy.exit("XL", "L", stop=curSL, limit=tpLvl)
+    if timeEnabled and (bar_index - entBar) >= maxHoldBars
+        strategy.close("L", comment="TIME_EXIT")
+
+if strategy.position_size < 0
+    if beEnabled and (entryPx - low) >= beTriggerR * initSlD
+        curSL := math.min(curSL, entryPx - 0.05 * initSlD)
+    if trailEnabled
+        curSL := math.min(curSL, low + trailMult * atr14)
+    tpLvl = tpEnabled ? (entryPx - tpR * initSlD) : na
+    strategy.exit("XS", "S", stop=curSL, limit=tpLvl)
+    if timeEnabled and (bar_index - entBar) >= maxHoldBars
+        strategy.close("S", comment="TIME_EXIT")
