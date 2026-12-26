@@ -616,7 +616,7 @@ def reconstruct_signal_and_sl(
 ) -> tuple[np.ndarray, np.ndarray]:
     """Deterministically reconstruct `(sig_dir, sl_dist)` for exact CPU verification (supports all 31 families)."""
     src = str(sig_spec.get("source", "native"))
-    if src in ("phase3_alpha", "xau_factory"):
+    if src in ("phase3_alpha", "phase5_alpha", "xau_factory"):
         if repo_dir is not None and str(repo_dir) not in sys.path:
             sys.path.insert(0, str(repo_dir))
         if bars_data is None:
@@ -626,6 +626,9 @@ def reconstruct_signal_and_sl(
         if src == "phase3_alpha":
             from xau_factory.features.phase3_alphas import compute_phase3_alpha
             sig_dir, _, _ = compute_phase3_alpha(bars_data, fam, threshold=th)
+        elif src == "phase5_alpha":
+            from xau_factory.features.phase5_alphas import compute_phase5_alpha
+            sig_dir, _, _ = compute_phase5_alpha(bars_data, fam, threshold=th)
         else:
             from xau_factory.genome.compiler import build_feature_bank, compute_entry_signal
             fb = feature_bank
@@ -1776,12 +1779,14 @@ def verify_plateau_hits_exact_decimal_and_causal_exp3(
     # Phase 4 Discovery-only causal 30R DD-throttled EXP3 + Macro-Regime Ensemble checks
     p4_exp3_summary: dict[str, Any] = {}
     p4_macro_summary: dict[str, Any] = {}
+    p5_macro_crisis_summary: dict[str, Any] = {}
     if sleeve_daily_map:
         try:
             from xau_factory.adaptive.phase4_engine import (
                 simulate_causal_exp3_30r_throttle,
                 simulate_causal_macro_regime_ensemble,
             )
+            from xau_factory.adaptive.phase5_engine import simulate_causal_macro_crisis_exp3
             fred_p = root / "data" / "sealed" / "fred_macro_causal.parquet"
             fred_df = pd.read_parquet(fred_p) if fred_p.exists() else None
             p4_exp3_res = simulate_causal_exp3_30r_throttle(
@@ -1797,8 +1802,14 @@ def verify_plateau_hits_exact_decimal_and_causal_exp3(
                 dd_tier1=0.035, dd_tier2=0.065, pause_next_day_thresh=-0.03,
             )
             p4_macro_summary = p4_macro_res["summary"]
+            p5_mc_res = simulate_causal_macro_crisis_exp3(
+                daily_df=daily_df, cols=cols, active_start_days=active_starts, init_weights=init_w,
+                macro_df_causal=fred_df, sleeve_classes=sleeve_classes,
+                eta=4.5, target_ann_vol=0.22, max_scale=7.5, pause_next_day_thresh=-0.03,
+            )
+            p5_macro_crisis_summary = p5_mc_res["summary"]
         except Exception as exc:
-            print(f"[WARN] Phase 4 macro-EXP3 audit skipped: {exc}")
+            print(f"[WARN] Phase 4/5 macro-EXP3 audit skipped: {exc}")
 
     dsr_warnings = {
         "cumulative_logged_trials": cum_trials,
@@ -1811,13 +1822,14 @@ def verify_plateau_hits_exact_decimal_and_causal_exp3(
 
     report = {
         "scope": f"DISCOVERY_ONLY <= {disc_end_utc} UTC (2022-2026 OOS/Holdout UNTOUCHED)",
-        "version": "v4",
+        "version": "v5",
         "n_hits_loaded": len(raw_hits),
         "n_hits_verified": len(verified_rows),
         "exact_decimal_parity": verified_rows,
         "causal_exp3_discovery_summary": exp3_summary,
         "causal_exp3_30r_discovery_summary": p4_exp3_summary,
         "causal_macro_ensemble_discovery_summary": p4_macro_summary,
+        "causal_macro_crisis_exp3_discovery_summary": p5_macro_crisis_summary,
         "causal_exp3_final_weights": exp3_final_weights,
         "dsr_warnings": dsr_warnings,
     }
@@ -1845,6 +1857,12 @@ def verify_plateau_hits_exact_decimal_and_causal_exp3(
             f"Sharpe={p4_macro_summary.get('sharpe_ddof1')} | MaxDD={p4_macro_summary.get('max_dd_pct_peak_to_trough')}% | "
             f"WorstDay={p4_macro_summary.get('worst_day_pct')}%"
         )
+    if p5_macro_crisis_summary:
+        print(
+            f"[Discovery Phase 5 Macro-Crisis EXP3] AnnRet={p5_macro_crisis_summary.get('mean_annual_return_fixed_pct')}R/yr | "
+            f"Sharpe={p5_macro_crisis_summary.get('sharpe_ddof1')} | MaxDD={p5_macro_crisis_summary.get('max_dd_pct_peak_to_trough')}% | "
+            f"WorstDay={p5_macro_crisis_summary.get('worst_day_pct')}%"
+        )
     print(
         f"[DSR Warning] Cumulative trials={cum_trials:,} -> Null lucky max Sharpe (18y)={dsr_warnings['lucky_max_sharpe_logged_18y']:.3f} "
         f"(1B={dsr_warnings['lucky_max_sharpe_1b_18y']:.3f}, 100B={dsr_warnings['lucky_max_sharpe_100b_18y']:.3f})"
@@ -1853,7 +1871,7 @@ def verify_plateau_hits_exact_decimal_and_causal_exp3(
 
 
 # ---------------------------------------------------------------------------
-# Phase 4 v4 Helpers: Auto GPU Tuning, 31-Family Bank & Autonomous Self-Training
+# Phase 4/5 v4/v5 Helpers: Auto GPU Tuning, 37-Family Bank & Autonomous Self-Training
 # ---------------------------------------------------------------------------
 
 COLAB_31_BASE25_FAMILIES: tuple[str, ...] = (
@@ -1872,6 +1890,15 @@ COLAB_PHASE3_ALPHA6_FAMILIES: tuple[str, ...] = (
     "liquidity_sweep_reversal",
     "asymmetric_skew_trend",
     "vol_adjusted_carry_momentum",
+)
+
+COLAB_PHASE5_ALPHA6_FAMILIES: tuple[str, ...] = (
+    "macro_rate_trend_breakout",
+    "vix_expansion_crisis_trend",
+    "short_bias_breakdown_momentum",
+    "dual_timeframe_macro_pullback",
+    "volatility_regime_mean_reversion",
+    "cross_horizon_tsmom_volscale",
 )
 
 
@@ -1932,12 +1959,12 @@ def build_colab_31_family_signals(
     repo_dir: str | Path | None = None,
     min_sl_dist: float = 0.01,
     only_families: Sequence[str] | None = None,
+    include_phase5_alphas: bool = True,
 ) -> tuple[np.ndarray, list[dict[str, Any]]]:
-    """Build strictly causal int8 signal matrix across ALL 31 strategy families + native lookback bank.
+    """Build strictly causal int8 signal matrix across ALL 37 strategy families + native lookback bank.
 
-    Returns `(sig_mat, sig_specs)` where every `sig_spec` records its exact `source`
-    (`native`, `phase3_alpha`, or `xau_factory`) so Cell 4 reproduces every signal identically
-    under the 50-digit CPU Exact Decimal engine.
+    100% backwards-compatible with Colab v4 callers while automatically adding the 6 Phase 5
+    macro-crisis & short-balanced alphas (`include_phase5_alphas=True`).
     """
     if repo_dir is not None and str(repo_dir) not in sys.path:
         sys.path.insert(0, str(repo_dir))
@@ -1974,7 +2001,22 @@ def build_colab_31_family_signals(
     except Exception as exc:
         print(f"[WARN] Could not import phase3_alphas ({exc}); continuing with remaining families.")
 
-    # 3. Remaining 25 full xau_factory families (strictly causal FeatureBank)
+    # 3. All 6 Phase 5 macro-crisis & short-balanced causal alphas
+    if include_phase5_alphas:
+        try:
+            from xau_factory.features.phase5_alphas import compute_phase5_alpha
+            for fam in COLAB_PHASE5_ALPHA6_FAMILIES:
+                if allow is not None and fam not in allow:
+                    continue
+                for th in thresholds:
+                    th_f = round(float(th), 4)
+                    sig_p5, _, _ = compute_phase5_alpha(bars_data, fam, threshold=th_f)
+                    rows.append(np.ascontiguousarray(sig_p5, dtype=np.int8))
+                    specs.append({"family": fam, "threshold": th_f, "source": "phase5_alpha"})
+        except Exception as exc:
+            print(f"[WARN] Could not import phase5_alphas ({exc}); continuing with 31 families.")
+
+    # 4. Remaining 25 full xau_factory families (strictly causal FeatureBank)
     try:
         from xau_factory.genome.compiler import build_feature_bank, compute_entry_signal
         need_base = [f for f in COLAB_31_BASE25_FAMILIES if allow is None or f in allow]
@@ -1992,11 +2034,33 @@ def build_colab_31_family_signals(
                     rows.append(np.ascontiguousarray(sig_f, dtype=np.int8))
                     specs.append({"family": fam, "threshold": th_f, "source": "xau_factory"})
     except Exception as exc:
-        print(f"[WARN] Could not build xau_factory 25-family bank ({exc}); keeping native + phase3 alphas.")
+        print(f"[WARN] Could not build xau_factory 25-family bank ({exc}); keeping native + phase3/5 alphas.")
 
     if not rows:
         raise ValueError(f"build_colab_31_family_signals produced 0 rows (only_families={only_families})")
     return np.ascontiguousarray(np.vstack(rows), dtype=np.int8), specs
+
+
+def build_colab_37_family_signals(
+    bars_data: Any,
+    lookbacks: Sequence[int] = (10, 14, 20, 28, 40, 55, 80, 120, 160),
+    thresholds: Sequence[float] = (0.85, 1.0, 1.25),
+    include_zscore_mr: bool = True,
+    repo_dir: str | Path | None = None,
+    min_sl_dist: float = 0.01,
+    only_families: Sequence[str] | None = None,
+) -> tuple[np.ndarray, list[dict[str, Any]]]:
+    """Explicit Colab v5 helper returning all 37 strategy families + native lookback bank."""
+    return build_colab_31_family_signals(
+        bars_data=bars_data,
+        lookbacks=lookbacks,
+        thresholds=thresholds,
+        include_zscore_mr=include_zscore_mr,
+        repo_dir=repo_dir,
+        min_sl_dist=min_sl_dist,
+        only_families=only_families,
+        include_phase5_alphas=True,
+    )
 
 
 def run_autonomous_self_training_gpu_loop(
@@ -2322,30 +2386,31 @@ def run_cpu_self_test(repo_dir: str | Path | None = None) -> dict[str, Any]:
     full_t = build_sweep_targets(root, profile="all_11_25tf_1b_100b")
     assert len(full_t) == 9 * 25 + 2 * 13, f"Expected 251 full targets, got {len(full_t)}"
 
-    # 7. Check Phase 4 v4 GPU profile auto-detection & 31-family causal signal bank + reconstruction
+    # 7. Check Phase 4/5 v5 GPU profile auto-detection & 37-family causal signal bank + reconstruction
     gpu_prof = detect_colab_gpu_profile()
     assert gpu_prof["tier"] in ("H100", "A100", "L4", "T4", "CPU")
-    sig31, specs31 = build_colab_31_family_signals(
+    sig37, specs37 = build_colab_37_family_signals(
         bars, lookbacks=(20,), thresholds=(1.0,), include_zscore_mr=True,
         repo_dir=root, min_sl_dist=0.10,
     )
-    fams31 = {sp["family"] for sp in specs31}
-    assert len(fams31) >= 31, f"Expected >= 31 distinct families, got {len(fams31)}: {sorted(fams31)}"
-    # Verify exact reconstruction parity for a phase3_alpha spec
-    p3_idx = next(i for i, sp in enumerate(specs31) if sp.get("source") == "phase3_alpha")
-    rec_sig, _ = reconstruct_signal_and_sl(
-        bars.high, bars.low, bars.close, atr32, specs31[p3_idx],
-        {"type": "atr_mult", "value": 1.5}, min_sl=0.10, bars_data=bars, repo_dir=root,
-    )
-    assert np.array_equal(rec_sig, sig31[p3_idx]), "Phase 3 alpha reconstruction mismatch!"
+    fams37 = {sp["family"] for sp in specs37}
+    assert len(fams37) >= 37, f"Expected >= 37 distinct families, got {len(fams37)}: {sorted(fams37)}"
+    # Verify exact reconstruction parity for both phase3_alpha and phase5_alpha specs
+    for src_chk in ("phase3_alpha", "phase5_alpha"):
+        p_idx = next(i for i, sp in enumerate(specs37) if sp.get("source") == src_chk)
+        rec_sig, _ = reconstruct_signal_and_sl(
+            bars.high, bars.low, bars.close, atr32, specs37[p_idx],
+            {"type": "atr_mult", "value": 1.5}, min_sl=0.10, bars_data=bars, repo_dir=root,
+        )
+        assert np.array_equal(rec_sig, sig37[p_idx]), f"{src_chk} reconstruction mismatch!"
 
     summary = {
         "status": "PASS",
-        "version": "v4",
+        "version": "v5",
         "gpu_tier_detected": gpu_prof["tier"],
         "n_timeframes": len(ALL_25_TIMEFRAMES),
         "n_assets": len(GPU_ASSET_COSTS),
-        "n_signal_families_31": len(fams31),
+        "n_signal_families_37": len(fams37),
         "exit_grid_size": len(exits["tp_r"]),
         "plateau_needle_score": float(psc2[1, 1]),
         "plateau_broad_score": round(float(psc2[5, 5]), 4),

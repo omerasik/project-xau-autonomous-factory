@@ -113,8 +113,39 @@ m64 = math.log(close / close[64]) / (sigV * math.sqrt(64))
 mComp = 0.25 * m8 + 0.35 * m24 + 0.40 * m64
 longSig  = ta.crossover(mComp, {thresh:.2f})
 shortSig = ta.crossunder(mComp, -{thresh:.2f})"""
+    elif fam == "cross_horizon_tsmom_volscale":
+        sig_block = f"""sigT = math.max(ta.stdev(math.log(close / close[1]), 40), 1e-6)
+t20  = math.log(close / close[20])  / (sigT * math.sqrt(20))
+t60  = math.log(close / close[60])  / (sigT * math.sqrt(60))
+t120 = math.log(close / close[120]) / (sigT * math.sqrt(120))
+tsComp = 0.25 * math.tanh(0.45 * t20) + 0.35 * math.tanh(0.45 * t60) + 0.40 * math.tanh(0.45 * t120)
+longSig  = ta.crossover(tsComp, {max(0.20, 0.45 * thresh):.2f}) and t60 > 0.15
+shortSig = ta.crossunder(tsComp, -{max(0.20, 0.45 * thresh):.2f}) and t60 < -0.15"""
+    elif fam == "vix_expansion_crisis_trend":
+        sig_block = f"""hhV = ta.highest(high[1], 14)
+llV = ta.lowest(low[1], 14)
+atrV = ta.atr(14)
+volExp = atrV > ta.sma(atrV, 60) * {1.0 + 0.22 * thresh:.2f}
+bodyOk = math.abs(close - open) / math.max(high - low, 1e-6) >= 0.45
+longSig  = volExp and bodyOk and close > hhV
+shortSig = volExp and bodyOk and close < llV"""
+    elif fam == "short_bias_breakdown_momentum":
+        sig_block = """hhUp = ta.highest(high[1], 24)
+llDn = ta.lowest(low[1], 12)
+efB = ta.ema(close, 12)
+esB = ta.ema(close, 40)
+atrOk = ta.atr(14) >= ta.sma(ta.atr(14), 48) * 0.98
+longSig  = close > hhUp and efB > esB and close > esB
+shortSig = close < llDn and efB < esB and atrOk"""
+    elif fam == "dual_timeframe_macro_pullback":
+        sig_block = """e50P = ta.ema(close, 50)
+e200P = ta.ema(close, 200)
+[_, _, adxP] = ta.dmi(14, 14)
+rsiP = ta.rsi(close, 14)
+longSig  = e50P > e200P and adxP >= 18.0 and ta.crossover(rsiP, 42.0) and close > e200P
+shortSig = e50P < e200P and adxP >= 18.0 and ta.crossunder(rsiP, 58.0) and close < e200P"""
     else:
-        sig_block = f"""// Approximation proxy for {fam} ({formula_comment}) — exact math lives in Python/C engine (incl. post_shock_fade, multi_horizon_hurst_switch, asymmetric_skew_trend)!
+        sig_block = f"""// Approximation proxy for {fam} ({formula_comment}) — exact math lives in Python/C engine (incl. post_shock_fade, multi_horizon_hurst_switch, asymmetric_skew_trend, macro_rate_trend_breakout, volatility_regime_mean_reversion)!
 meanVal  = ta.sma(close, 60)
 stdVal   = ta.stdev(close, 60)
 zScore   = (close - meanVal) / math.max(stdVal, 1e-6)

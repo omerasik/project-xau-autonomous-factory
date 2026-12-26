@@ -42,6 +42,7 @@ from xau_factory.features.math_features import (
     wasserstein_1d_rolling,
 )
 from xau_factory.features.phase3_alphas import PHASE3_ALPHA_REGISTRY, compute_phase3_alpha
+from xau_factory.features.phase5_alphas import PHASE5_ALPHA_REGISTRY, compute_phase5_alpha
 from xau_factory.features.tech_features import (
     adx_dmi,
     bollinger_bands,
@@ -429,6 +430,14 @@ def compute_entry_signal(
         ex_l = (r["rsi14"] > 60.0).astype(np.int8); ex_s = (r["rsi14"] < 40.0).astype(np.int8)
     elif family in PHASE3_ALPHA_REGISTRY:
         sig_a, ex_lb, ex_sb = compute_phase3_alpha(bank.bars, family, threshold=threshold)
+        sig = sig_a
+        ex_l = ex_lb.astype(np.int8)
+        ex_s = ex_sb.astype(np.int8)
+    elif family in PHASE5_ALPHA_REGISTRY:
+        sig_a, ex_lb, ex_sb = compute_phase5_alpha(
+            bank.bars, family, threshold=threshold,
+            dxy=r.get("dxy"), dfii10=r.get("dfii10"), dgs10=r.get("dgs10"), vix=r.get("vix"),
+        )
         sig = sig_a
         ex_l = ex_lb.astype(np.int8)
         ex_s = ex_sb.astype(np.int8)

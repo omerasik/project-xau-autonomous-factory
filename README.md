@@ -13,17 +13,21 @@ Institutional quantitative trading research platform combining **Exact Decimal /
   - **Causal Adaptive Intelligence**: 8-regime composite classifier, Discovery-only regime bleed masking, online shadow expectancy gate, multi-asset Mixture-of-Experts specialist router, and day-by-day `EXP3` multiplicative-weight + realized-vol targeting allocator (zero artificial daily loss clipping).
 - **Phase 4 (31-Family Self-Training + Low-PBO Selector + Macro-Regime 30R Routers + Colab GPU v4)**:
   - **31 Strategy Families**: Full compiler + PineScript v5 integration of the 6 new causal alphas (`volatility_squeeze_breakout`, `post_shock_fade`, `multi_horizon_hurst_switch`, `liquidity_sweep_reversal`, `asymmetric_skew_trend`, `vol_adjusted_carry_momentum`) alongside the 25 base families.
-  - **Discovery Durability & Iterative LOO-CPCV PBO Pruning**: `xau_factory/search/pbo_optimizer.py` minimizes `PBO(long)` strictly inside Discovery (`<= 2021-12-31 UTC`).
+  - **Discovery Durability & Iterative LOO-CPCV PBO Pruning**: `xau_factory/search/pbo_optimizer.py` reduced `PBO(long)` from `0.9286 → 0.5857 → 0.1714` strictly inside Discovery (`<= 2021-12-31 UTC`).
   - **Causal Macro-Regime & DD-Throttled Routers**: `xau_factory/adaptive/phase4_engine.py` adds vol-parity DD-throttled MoE, 30R-targeted EXP3 (`target_ann_vol=0.20`), and FRED macro-regime class tilts (`available_ts_ns < day_id`, zero clipping).
-  - **Google Colab FP32 GPU v4 Package**: [`colab/PROJECT_XAU_GPU_Colab.ipynb`](colab/PROJECT_XAU_GPU_Colab.ipynb) + [`colab/project_xau_gpu_factory.py`](colab/project_xau_gpu_factory.py).
+- **Phase 5 (37-Family Macro-Crisis & Short-Balanced Alphas + Risk-Budgeted MoE + Unbottlenecked EXP3 + Colab GPU v5)**:
+  - **37 Strategy Families**: Added 6 strictly causal macro-crisis & short-balanced alphas (`macro_rate_trend_breakout`, `vix_expansion_crisis_trend`, `short_bias_breakdown_momentum`, `dual_timeframe_macro_pullback`, `volatility_regime_mean_reversion`, `cross_horizon_tsmom_volscale`).
+  - **Balanced Low-PBO Selector**: Seeds up to 1 best durable sleeve per asset class (`FX_Major`, `Metals`, `FX_Carry`, `US_Index`, `Energy`, `Crypto`) with Discovery long/short balance scoring before LOO-CPCV pruning (`target_pbo=0.25`).
+  - **Risk-Budgeted & Unbottlenecked Causal Routers**: `xau_factory/adaptive/phase5_engine.py` enforces per-class (`1.8%`) and global (`3.6%`) concurrent risk caps + smooth proportional DD throttling (`PHASE5_RISK_BUDGET_MOE_HYBRID`), plus unbottlenecked `max_scale=7.5` fast/slow realized-vol `EXP3` (`sqrt(330)`) with causal FRED crisis tilts.
+  - **Google Colab FP32 GPU v5 Package (v4-compatible)**: [`colab/PROJECT_XAU_GPU_Colab.ipynb`](colab/PROJECT_XAU_GPU_Colab.ipynb) + [`colab/project_xau_gpu_factory.py`](colab/project_xau_gpu_factory.py).
 
-## Google Colab FP32 GPU v4 (H100 / A100 / L4 / T4 — 1B → 10B → 100B+ Scale)
-Click the **Open In Colab** badge above to run on H100 / A100 / L4 / T4 GPUs with **zero manual data upload**:
+## Google Colab FP32 GPU v5 (H100 / A100 / L4 / T4 — 37 Families, 1B → 10B → 100B+ Scale)
+Click the **Open In Colab** badge above to run on H100 / A100 / L4 / T4 GPUs with **zero manual data upload** (100% backwards-compatible with v4 Drive checkpoints):
 
-1. **Cell 1 (Bootstrap & Auto GPU Profile Detection)**: Mounts Google Drive, installs dependencies (`cupy-cuda12x`, `pyarrow`, `numba`, `scipy`, etc.), clones/pulls `https://github.com/omerasik/project-xau-autonomous-factory.git`, and auto-tunes batch/SL/TP grids via `detect_colab_gpu_profile()`.
-2. **Cell 2 (Seamless 11-Asset Auto-Download + Drive Cache)**: Automatically restores from Google Drive or downloads **BOTH** `XAUUSD` (`scripts/build_sealed_dataset.py` or HistData-only fast fallback) **AND** all 10 multi-asset datasets (`crypto`, `fx_carry`, `fx_major`, `indices_oil`, with automatic `data-api.binance.vision` fallback), syncing Parquets + audit manifests back to Drive.
-3. **Cell 3 (Autonomous Multi-Round 31-Family Self-Training GPU Loop — Discovery `<= 2021-12-31 UTC` ONLY)**: Runs `run_autonomous_self_training_gpu_loop(...)`: Round 1 broad 31-family 2D-plateau sweep (`gpu_plateau_checkpoints_v4.sqlite`), Round 2+ neighborhood lookback/threshold/SL/TP refinement around winning broad plateaus, and Round 3 Exact Decimal + Discovery causal `EXP3`/Macro-Regime audit + `colab_self_learning_journal.md`.
-4. **Cell 4 (Inspect / Re-verify Drive Parity & Self-Learning Journal)**: Displays or re-runs 50-digit CPU `Exact Decimal` reconciliation and Discovery-only `Macro-EXP3 30R` portfolio checks from Google Drive — keeping `2022–2026` OOS/Holdout strictly untouched.
+1. **Cell 1 (Bootstrap & Auto GPU Profile Detection)**: Mounts Google Drive, installs dependencies, clones/pulls `https://github.com/omerasik/project-xau-autonomous-factory.git`, and auto-tunes batch/SL/TP grids via `detect_colab_gpu_profile()`.
+2. **Cell 2 (Seamless 11-Asset Auto-Download + Drive Cache)**: Automatically restores from Google Drive or downloads **BOTH** `XAUUSD` **AND** all 10 multi-asset datasets (`data-api.binance.vision` fallback).
+3. **Cell 3 (Autonomous Multi-Round 37-Family Self-Training GPU Loop — Discovery `<= 2021-12-31 UTC` ONLY)**: Round 1 broad 37-family 2D-plateau sweep, Round 2+ neighborhood lookback/threshold/SL/TP refinement around winning broad plateaus, and Round 3 Exact Decimal + Discovery causal `EXP3`/Macro-Crisis audit + `colab_self_learning_journal.md`.
+4. **Cell 4 (Inspect / Re-verify Drive Parity & Self-Learning Journal)**: Displays or re-runs 50-digit CPU `Exact Decimal` reconciliation and Discovery-only `Macro-Crisis EXP3` portfolio checks from Google Drive — keeping `2022–2026` OOS/Holdout strictly untouched.
 
 ### Scientific DSR Lucky-Max-Sharpe Warning (Bailey & López de Prado)
 | Cumulative Trials (`N`) | Null Lucky Max Sharpe (18y FX/Gold) | Null Lucky Max Sharpe (5y Discovery Crypto) |
