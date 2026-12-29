@@ -22,9 +22,19 @@ def main() -> None:
     ap.add_argument("--telegram-chat-id", type=str, default="", help="Telegram chat ID override")
     ap.add_argument("--webhook-url", type=str, default="", help="Optional JSON webhook URL (Discord/Telegram relay)")
     ap.add_argument("--journal-db", type=str, default="artifacts/paper_autonomous_journal.sqlite", help="SQLite PAPER_ONLY signal journal")
+    ap.add_argument("--governance-card", action="store_true", help="Attach Phase 11 5-regime probabilistic simplex & decay-health governance card")
     args = ap.parse_args()
 
     payload = generate_phase8_live_signals(ROOT, capital_usd=args.capital, fetch_live=args.fetch_live)
+    if args.governance_card:
+        from scripts.run_phase11_alpha_discovery_validation import _load_79_exact_decimal_sleeves
+        from xau_factory.paper.live_signal_engine import build_live_governance_and_regime_card
+        d1, _, _, _, _, _ = _load_79_exact_decimal_sleeves()
+        import pandas as pd
+        fred_p = ROOT / "data" / "sealed" / "fred_macro_causal.parquet"
+        fred_df = pd.read_parquet(fred_p) if fred_p.exists() else None
+        active_sids = [s["sleeve_id"] for s in payload["signals"]]
+        payload["governance_card"] = build_live_governance_and_regime_card(d1, macro_df_causal=fred_df, active_sleeves=active_sids)
     out_dir = ROOT / "deliverables" / "phase8"
     out_dir.mkdir(parents=True, exist_ok=True)
     json_path = out_dir / "live_signals_latest.json"
@@ -75,11 +85,21 @@ def main() -> None:
         lines.append(
             f"| **{s['symbol']}** | `{s['timeframe']}` | `{s['family']}` | **{s['action']}** | `{s['entry_ref_price']}` | {sl_s} | {tp_s} | `{s['dynamic_weight_pct']:.2f}%` | `\\${s['dynamic_risk_usd']:.2f}` | {last_s} |"
         )
+    if "governance_card" in payload:
+        gc = payload["governance_card"]
+        lines += [
+            "",
+            "## Phase 11 Yönetişim & 5-Rejim Olasılık Özeti",
+            f"- **Baskın Rejim:** `{gc['dominant_regime']}` | **Kill-Switch:** `{gc['kill_switch_status']}` | **Risk Çarpanı:** `{gc['risk_throttle']}` | **Otonom Canlı Değişiklik:** `{gc['autonomous_live_mutation_allowed']}`",
+        ]
     md_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     print(f"=== PAPER_ONLY LIVE SIGNAL SCANNER ({st['macro_regime']} | scale={st['portfolio_scale']}x) ===")
     for s in payload["signals"]:
         print(" ", s["alert_message"])
+    if "governance_card" in payload:
+        gc = payload["governance_card"]
+        print(f"  [GOV] regime={gc['dominant_regime']} | kill_switch={gc['kill_switch_status']} | throttle={gc['risk_throttle']}")
     print(f"Saved: {json_path}, {md_path} & {jdb}")
 
     if args.telegram:

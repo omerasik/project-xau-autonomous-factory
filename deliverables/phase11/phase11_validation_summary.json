@@ -1,0 +1,1936 @@
+{
+  "status": "REJECTED_RESEARCH_ONLY",
+  "oos_note": "10th_generation_oos_after_v1_to_v10 (NOT virgin holdout; strictly PAPER_ONLY forward validation required!)",
+  "flagship_router": "PHASE11_CHAMPION_CHALLENGER_EXP3",
+  "data_source_mode": "exact_decimal_79_sleeve_ledgers_no_fred_offline",
+  "cumulative_exact_backtests": {
+    "project_xau_v1": 12044701,
+    "project_xau_multi_v2": 52365916,
+    "project_xau_phase3_scalp": 74682,
+    "project_xau_phase3_plateau": 9192960,
+    "project_xau_phase3_evolution": 774,
+    "project_xau_phase4_alphas": 1531740,
+    "project_xau_phase5_alphas": 1400148,
+    "project_xau_colab_gpu_v4": 1828192256,
+    "project_xau_phase6_fine": 6426540,
+    "project_xau_colab_gpu_v6": 2492737024,
+    "total": 4403967024,
+    "phase11_abm_discovery": 283
+  },
+  "checks": {
+    "phase11_exact_decimal_reconciled": true,
+    "sharpe_ge_1_5_full": true,
+    "annual_return_ge_30r_full": false,
+    "max_dd_le_10pct_full": true,
+    "max_dd_compounding_le_10pct_full": true,
+    "worst_day_gt_minus_5pct": true,
+    "val_2022_2023_positive": true,
+    "holdout_2024_2026_positive": true,
+    "cost_1_5x_positive": true,
+    "dsr_disc_ge_0_95": true,
+    "pbo_le_0_30": true,
+    "adversarial_gate_passed": true,
+    "autonomous_live_mutation_blocked": true
+  },
+  "passed_gates": 12,
+  "total_gates": 13,
+  "failed_gates": [
+    "annual_return_ge_30r_full"
+  ],
+  "meta_backtest": {
+    "comparison_table": {
+      "PHASE11_CHAMPION_CHALLENGER_EXP3": {
+        "n_days": 7942,
+        "n_years": 23,
+        "elapsed_years": 22.954,
+        "obs_per_year": 345.99,
+        "total_return_fixed_pct": 613.19,
+        "mean_annual_return_fixed_pct": 26.71,
+        "cagr_comp_pct": 29.49,
+        "final_equity_fixed": 713188.76,
+        "final_equity_comp": 37710422.61,
+        "sharpe_ddof1": 2.018,
+        "max_dd_pct_peak_to_trough": 7.1,
+        "max_dd_pct_init_scaled_trail": 9.39,
+        "max_dd_pct_static_from_start": 4.33,
+        "worst_day_pct": -3.74,
+        "days_lt_minus_5pct": 0,
+        "years_ge_25pct": 10,
+        "years_positive": 22,
+        "paused_days": 1,
+        "max_dd_pct_compounding": 9.01,
+        "worst_180d_dd_pct_comp": 9.01,
+        "roster_switches": 20,
+        "challenger_swaps": 15,
+        "years_ge_30r": 8
+      },
+      "PHASE10_WFO_COV_EXP3": {
+        "n_days": 7942,
+        "n_years": 23,
+        "elapsed_years": 22.954,
+        "obs_per_year": 345.99,
+        "total_return_fixed_pct": 593.87,
+        "mean_annual_return_fixed_pct": 25.87,
+        "cagr_comp_pct": 28.6,
+        "final_equity_fixed": 693868.36,
+        "final_equity_comp": 32157112.95,
+        "sharpe_ddof1": 2.1482,
+        "max_dd_pct_peak_to_trough": 7.54,
+        "max_dd_pct_init_scaled_trail": 9.04,
+        "max_dd_pct_static_from_start": 4.33,
+        "worst_day_pct": -3.74,
+        "days_lt_minus_5pct": 0,
+        "years_ge_25pct": 12,
+        "years_positive": 21,
+        "paused_days": 1,
+        "max_dd_pct_compounding": 9.13,
+        "worst_180d_dd_pct_comp": 8.45,
+        "roster_switches": 5
+      },
+      "PHASE11_FROZEN_CHAMPIONS_CONTROL": {
+        "n_days": 7942,
+        "n_years": 23,
+        "elapsed_years": 22.954,
+        "obs_per_year": 345.99,
+        "total_return_fixed_pct": 592.04,
+        "mean_annual_return_fixed_pct": 25.79,
+        "cagr_comp_pct": 28.5,
+        "final_equity_fixed": 692037.5,
+        "final_equity_comp": 31580381.49,
+        "sharpe_ddof1": 2.1431,
+        "max_dd_pct_peak_to_trough": 7.54,
+        "max_dd_pct_init_scaled_trail": 13.37,
+        "max_dd_pct_static_from_start": 4.33,
+        "worst_day_pct": -3.74,
+        "days_lt_minus_5pct": 0,
+        "years_ge_25pct": 13,
+        "years_positive": 20,
+        "paused_days": 1,
+        "max_dd_pct_compounding": 12.62,
+        "worst_180d_dd_pct_comp": 8.45,
+        "roster_switches": 0,
+        "challenger_swaps": 0
+      },
+      "PHASE11_NAIVE_GREEDY_SWITCHER": {
+        "n_days": 7942,
+        "n_years": 23,
+        "elapsed_years": 22.954,
+        "obs_per_year": 345.99,
+        "total_return_fixed_pct": 270.96,
+        "mean_annual_return_fixed_pct": 11.8,
+        "cagr_comp_pct": 11.94,
+        "final_equity_fixed": 370960.74,
+        "final_equity_comp": 1330941.13,
+        "sharpe_ddof1": 1.1344,
+        "max_dd_pct_peak_to_trough": 7.4,
+        "max_dd_pct_init_scaled_trail": 15.24,
+        "max_dd_pct_static_from_start": 5.27,
+        "worst_day_pct": -3.59,
+        "days_lt_minus_5pct": 0,
+        "years_ge_25pct": 4,
+        "years_positive": 17,
+        "paused_days": 1,
+        "max_dd_pct_compounding": 14.43,
+        "worst_180d_dd_pct_comp": 8.76,
+        "roster_switches": 378
+      }
+    },
+    "comparison_table_cost_1_5x": {
+      "PHASE11_CHAMPION_CHALLENGER_EXP3": {
+        "n_days": 7942,
+        "n_years": 23,
+        "elapsed_years": 22.954,
+        "obs_per_year": 345.99,
+        "total_return_fixed_pct": 525.04,
+        "mean_annual_return_fixed_pct": 22.87,
+        "cagr_comp_pct": 24.77,
+        "final_equity_fixed": 625036.68,
+        "final_equity_comp": 16071170.1,
+        "sharpe_ddof1": 1.8667,
+        "max_dd_pct_peak_to_trough": 8.02,
+        "max_dd_pct_init_scaled_trail": 9.56,
+        "max_dd_pct_static_from_start": 4.51,
+        "worst_day_pct": -3.83,
+        "days_lt_minus_5pct": 0,
+        "years_ge_25pct": 9,
+        "years_positive": 21,
+        "paused_days": 1,
+        "max_dd_pct_compounding": 9.57,
+        "worst_180d_dd_pct_comp": 9.21,
+        "roster_switches": 21,
+        "challenger_swaps": 16
+      },
+      "PHASE10_WFO_COV_EXP3": {
+        "n_days": 7942,
+        "n_years": 23,
+        "elapsed_years": 22.954,
+        "obs_per_year": 345.99,
+        "total_return_fixed_pct": 532.95,
+        "mean_annual_return_fixed_pct": 23.22,
+        "cagr_comp_pct": 25.3,
+        "final_equity_fixed": 632951.49,
+        "final_equity_comp": 17717897.02,
+        "sharpe_ddof1": 2.0087,
+        "max_dd_pct_peak_to_trough": 8.25,
+        "max_dd_pct_init_scaled_trail": 9.82,
+        "max_dd_pct_static_from_start": 4.51,
+        "worst_day_pct": -3.83,
+        "days_lt_minus_5pct": 0,
+        "years_ge_25pct": 12,
+        "years_positive": 21,
+        "paused_days": 1,
+        "max_dd_pct_compounding": 9.68,
+        "worst_180d_dd_pct_comp": 8.61,
+        "roster_switches": 5
+      },
+      "PHASE11_FROZEN_CHAMPIONS_CONTROL": {
+        "n_days": 7942,
+        "n_years": 23,
+        "elapsed_years": 22.954,
+        "obs_per_year": 345.99,
+        "total_return_fixed_pct": 531.13,
+        "mean_annual_return_fixed_pct": 23.14,
+        "cagr_comp_pct": 25.2,
+        "final_equity_fixed": 631133.53,
+        "final_equity_comp": 17394803.56,
+        "sharpe_ddof1": 2.0004,
+        "max_dd_pct_peak_to_trough": 8.24,
+        "max_dd_pct_init_scaled_trail": 14.39,
+        "max_dd_pct_static_from_start": 4.51,
+        "worst_day_pct": -3.83,
+        "days_lt_minus_5pct": 0,
+        "years_ge_25pct": 12,
+        "years_positive": 19,
+        "paused_days": 1,
+        "max_dd_pct_compounding": 13.49,
+        "worst_180d_dd_pct_comp": 8.61,
+        "roster_switches": 0,
+        "challenger_swaps": 0
+      },
+      "PHASE11_NAIVE_GREEDY_SWITCHER": {
+        "n_days": 7942,
+        "n_years": 23,
+        "elapsed_years": 22.954,
+        "obs_per_year": 345.99,
+        "total_return_fixed_pct": 209.34,
+        "mean_annual_return_fixed_pct": 9.12,
+        "cagr_comp_pct": 9.05,
+        "final_equity_fixed": 309341.71,
+        "final_equity_comp": 730346.28,
+        "sharpe_ddof1": 0.9397,
+        "max_dd_pct_peak_to_trough": 7.98,
+        "max_dd_pct_init_scaled_trail": 18.21,
+        "max_dd_pct_static_from_start": 5.35,
+        "worst_day_pct": -3.64,
+        "days_lt_minus_5pct": 0,
+        "years_ge_25pct": 3,
+        "years_positive": 16,
+        "paused_days": 1,
+        "max_dd_pct_compounding": 16.88,
+        "worst_180d_dd_pct_comp": 8.84,
+        "roster_switches": 378
+      }
+    },
+    "uplift_vs_frozen": {
+      "sharpe_delta": -0.1251,
+      "mean_annual_return_fixed_pct_delta": 0.92,
+      "cagr_comp_pct_delta": 0.99,
+      "max_dd_comp_pct_delta": -3.61
+    },
+    "uplift_vs_naive_switcher": {
+      "sharpe_delta": 0.8836,
+      "mean_annual_return_fixed_pct_delta": 14.91,
+      "cagr_comp_pct_delta": 17.55,
+      "max_dd_comp_pct_delta": -5.42
+    },
+    "uplift_vs_phase10": {
+      "sharpe_delta": -0.1302,
+      "mean_annual_return_fixed_pct_delta": 0.84,
+      "cagr_comp_pct_delta": 0.89,
+      "max_dd_comp_pct_delta": -0.12
+    },
+    "challenger_swaps": 15,
+    "challenger_promotion_win_rate": 0.6667,
+    "challenger_promotion_wins": 10,
+    "challenger_promotion_evaluated": 15,
+    "meta_verdict": "PARTIAL_UPLIFT",
+    "promotion_proposals": [
+      {
+        "day_id": 12718,
+        "demoted_champion": "EURUSD_5d57f4123eb3473f",
+        "promoted_challenger": "EURUSD_832287a205b5e98d",
+        "champion_decay_hazard": 0.7937,
+        "champion_t126_sharpe": -2.2967,
+        "challenger_t63_sharpe": 3.2284,
+        "challenger_exp_sharpe": 1.3422,
+        "challenger_max_corr": 0.0772,
+        "challenger_cost15_ok": true,
+        "gates_passed": {
+          "champion_decay_triggered": true,
+          "champion_t126_below_floor": true,
+          "challenger_exp_positive": true,
+          "challenger_cost15_positive": true,
+          "challenger_t63_above_min": true,
+          "challenger_hazard_low": true,
+          "challenger_corr_below_max": true
+        },
+        "status": "SHADOW_PROMOTED_PAPER_ONLY",
+        "human_approved": false,
+        "notes": "Intra-year purged Champion-Challenger Arena shadow swap.",
+        "proposal_id": "93f05227e451e6bf"
+      },
+      {
+        "day_id": 13277,
+        "demoted_champion": "USDJPY_c2b548196d5b90c5",
+        "promoted_challenger": "GBPJPY_32ce9d83f4b998e3",
+        "champion_decay_hazard": 0.7899,
+        "champion_t126_sharpe": -2.6416,
+        "challenger_t63_sharpe": 3.2229,
+        "challenger_exp_sharpe": 0.3193,
+        "challenger_max_corr": 0.0837,
+        "challenger_cost15_ok": true,
+        "gates_passed": {
+          "champion_decay_triggered": true,
+          "champion_t126_below_floor": true,
+          "challenger_exp_positive": true,
+          "challenger_cost15_positive": true,
+          "challenger_t63_above_min": true,
+          "challenger_hazard_low": true,
+          "challenger_corr_below_max": true
+        },
+        "status": "SHADOW_PROMOTED_PAPER_ONLY",
+        "human_approved": false,
+        "notes": "Intra-year purged Champion-Challenger Arena shadow swap.",
+        "proposal_id": "807f430fa4d1011d"
+      },
+      {
+        "day_id": 14675,
+        "demoted_champion": "XAUUSD_a3ba8a3bd12f0ced",
+        "promoted_challenger": "XAUUSD_feaf851d8f68ef3b",
+        "champion_decay_hazard": 0.9921,
+        "champion_t126_sharpe": -0.713,
+        "challenger_t63_sharpe": 3.649,
+        "challenger_exp_sharpe": 0.469,
+        "challenger_max_corr": 0.0187,
+        "challenger_cost15_ok": true,
+        "gates_passed": {
+          "champion_decay_triggered": true,
+          "champion_t126_below_floor": true,
+          "challenger_exp_positive": true,
+          "challenger_cost15_positive": true,
+          "challenger_t63_above_min": true,
+          "challenger_hazard_low": true,
+          "challenger_corr_below_max": true
+        },
+        "status": "SHADOW_PROMOTED_PAPER_ONLY",
+        "human_approved": false,
+        "notes": "Intra-year purged Champion-Challenger Arena shadow swap.",
+        "proposal_id": "9fd14014ef479078"
+      },
+      {
+        "day_id": 15235,
+        "demoted_champion": "GBPJPY_3b60e7374629ed37",
+        "promoted_challenger": "SPXUSD_dc558d16a2b188f3",
+        "champion_decay_hazard": 0.9246,
+        "champion_t126_sharpe": -1.6474,
+        "challenger_t63_sharpe": 2.4762,
+        "challenger_exp_sharpe": 2.4343,
+        "challenger_max_corr": 0.1022,
+        "challenger_cost15_ok": true,
+        "gates_passed": {
+          "champion_decay_triggered": true,
+          "champion_t126_below_floor": true,
+          "challenger_exp_positive": true,
+          "challenger_cost15_positive": true,
+          "challenger_t63_above_min": true,
+          "challenger_hazard_low": true,
+          "challenger_corr_below_max": true
+        },
+        "status": "SHADOW_PROMOTED_PAPER_ONLY",
+        "human_approved": false,
+        "notes": "Intra-year purged Champion-Challenger Arena shadow swap.",
+        "proposal_id": "bbc4585cece6f013"
+      },
+      {
+        "day_id": 15515,
+        "demoted_champion": "XAUUSD_70dfe69ec6b1b831",
+        "promoted_challenger": "USDJPY_6eaab181d497d904",
+        "champion_decay_hazard": 0.9167,
+        "champion_t126_sharpe": -3.5025,
+        "challenger_t63_sharpe": 3.3273,
+        "challenger_exp_sharpe": 0.7474,
+        "challenger_max_corr": 0.0722,
+        "challenger_cost15_ok": true,
+        "gates_passed": {
+          "champion_decay_triggered": true,
+          "champion_t126_below_floor": true,
+          "challenger_exp_positive": true,
+          "challenger_cost15_positive": true,
+          "challenger_t63_above_min": true,
+          "challenger_hazard_low": true,
+          "challenger_corr_below_max": true
+        },
+        "status": "SHADOW_PROMOTED_PAPER_ONLY",
+        "human_approved": false,
+        "notes": "Intra-year purged Champion-Challenger Arena shadow swap.",
+        "proposal_id": "edf39e244a4e63cd"
+      },
+      {
+        "day_id": 15784,
+        "demoted_champion": "EURUSD_832287a205b5e98d",
+        "promoted_challenger": "USDCAD_f1e914faa19d9fe9",
+        "champion_decay_hazard": 0.9444,
+        "champion_t126_sharpe": -4.8527,
+        "challenger_t63_sharpe": 4.0029,
+        "challenger_exp_sharpe": 0.7781,
+        "challenger_max_corr": 0.0565,
+        "challenger_cost15_ok": true,
+        "gates_passed": {
+          "champion_decay_triggered": true,
+          "champion_t126_below_floor": true,
+          "challenger_exp_positive": true,
+          "challenger_cost15_positive": true,
+          "challenger_t63_above_min": true,
+          "challenger_hazard_low": true,
+          "challenger_corr_below_max": true
+        },
+        "status": "SHADOW_PROMOTED_PAPER_ONLY",
+        "human_approved": false,
+        "notes": "Intra-year purged Champion-Challenger Arena shadow swap.",
+        "proposal_id": "384ef82947ecfbbc"
+      },
+      {
+        "day_id": 16324,
+        "demoted_champion": "SPXUSD_6dbb2adbf7ca1d7b",
+        "promoted_challenger": "SPXUSD_9fc5babf89c61ef0",
+        "champion_decay_hazard": 0.8479,
+        "champion_t126_sharpe": -1.1305,
+        "challenger_t63_sharpe": 4.0056,
+        "challenger_exp_sharpe": 0.3558,
+        "challenger_max_corr": 0.0535,
+        "challenger_cost15_ok": true,
+        "gates_passed": {
+          "champion_decay_triggered": true,
+          "champion_t126_below_floor": true,
+          "challenger_exp_positive": true,
+          "challenger_cost15_positive": true,
+          "challenger_t63_above_min": true,
+          "challenger_hazard_low": true,
+          "challenger_corr_below_max": true
+        },
+        "status": "SHADOW_PROMOTED_PAPER_ONLY",
+        "human_approved": false,
+        "notes": "Intra-year purged Champion-Challenger Arena shadow swap.",
+        "proposal_id": "02b8cb77e3e7925e"
+      },
+      {
+        "day_id": 17660,
+        "demoted_champion": "XAUUSD_feaf851d8f68ef3b",
+        "promoted_challenger": "BTCUSDT_a679fd5f4c8c4f06",
+        "champion_decay_hazard": 0.8016,
+        "champion_t126_sharpe": -3.0204,
+        "challenger_t63_sharpe": 2.3775,
+        "challenger_exp_sharpe": 2.3854,
+        "challenger_max_corr": 0.1436,
+        "challenger_cost15_ok": true,
+        "gates_passed": {
+          "champion_decay_triggered": true,
+          "champion_t126_below_floor": true,
+          "challenger_exp_positive": true,
+          "challenger_cost15_positive": true,
+          "challenger_t63_above_min": true,
+          "challenger_hazard_low": true,
+          "challenger_corr_below_max": true
+        },
+        "status": "SHADOW_PROMOTED_PAPER_ONLY",
+        "human_approved": false,
+        "notes": "Intra-year purged Champion-Challenger Arena shadow swap.",
+        "proposal_id": "4d08a1746d6c564f"
+      },
+      {
+        "day_id": 18668,
+        "demoted_champion": "SPXUSD_3d74b72a54f3c249",
+        "promoted_challenger": "BTCUSDT_d3d00572853fc031",
+        "champion_decay_hazard": 0.8849,
+        "champion_t126_sharpe": -0.9295,
+        "challenger_t63_sharpe": 2.9917,
+        "challenger_exp_sharpe": 1.7779,
+        "challenger_max_corr": 0.171,
+        "challenger_cost15_ok": true,
+        "gates_passed": {
+          "champion_decay_triggered": true,
+          "champion_t126_below_floor": true,
+          "challenger_exp_positive": true,
+          "challenger_cost15_positive": true,
+          "challenger_t63_above_min": true,
+          "challenger_hazard_low": true,
+          "challenger_corr_below_max": true
+        },
+        "status": "SHADOW_PROMOTED_PAPER_ONLY",
+        "human_approved": false,
+        "notes": "Intra-year purged Champion-Challenger Arena shadow swap.",
+        "proposal_id": "8c32d50b29c35da5"
+      },
+      {
+        "day_id": 19172,
+        "demoted_champion": "BCOUSD_847864ac8ef4163d",
+        "promoted_challenger": "SPXUSD_3d74b72a54f3c249",
+        "champion_decay_hazard": 1.0,
+        "champion_t126_sharpe": -7.3781,
+        "challenger_t63_sharpe": 3.263,
+        "challenger_exp_sharpe": 0.9649,
+        "challenger_max_corr": 0.0858,
+        "challenger_cost15_ok": true,
+        "gates_passed": {
+          "champion_decay_triggered": true,
+          "champion_t126_below_floor": true,
+          "challenger_exp_positive": true,
+          "challenger_cost15_positive": true,
+          "challenger_t63_above_min": true,
+          "challenger_hazard_low": true,
+          "challenger_corr_below_max": true
+        },
+        "status": "SHADOW_PROMOTED_PAPER_ONLY",
+        "human_approved": false,
+        "notes": "Intra-year purged Champion-Challenger Arena shadow swap.",
+        "proposal_id": "93f47ea814a1bdbf"
+      },
+      {
+        "day_id": 19424,
+        "demoted_champion": "ETHUSDT_93e7a8dc7950d6a5",
+        "promoted_challenger": "BTCUSDT_5dcef85f1fc998cb",
+        "champion_decay_hazard": 0.9008,
+        "champion_t126_sharpe": -6.2295,
+        "challenger_t63_sharpe": 2.7543,
+        "challenger_exp_sharpe": 1.4273,
+        "challenger_max_corr": 0.1557,
+        "challenger_cost15_ok": true,
+        "gates_passed": {
+          "champion_decay_triggered": true,
+          "champion_t126_below_floor": true,
+          "challenger_exp_positive": true,
+          "challenger_cost15_positive": true,
+          "challenger_t63_above_min": true,
+          "challenger_hazard_low": true,
+          "challenger_corr_below_max": true
+        },
+        "status": "SHADOW_PROMOTED_PAPER_ONLY",
+        "human_approved": false,
+        "notes": "Intra-year purged Champion-Challenger Arena shadow swap.",
+        "proposal_id": "905dafd702b7f23c"
+      },
+      {
+        "day_id": 19676,
+        "demoted_champion": "USDJPY_9b89e1c807d6a721",
+        "promoted_challenger": "USDCAD_f1e914faa19d9fe9",
+        "champion_decay_hazard": 0.8294,
+        "champion_t126_sharpe": -4.0547,
+        "challenger_t63_sharpe": 4.6921,
+        "challenger_exp_sharpe": 0.6841,
+        "challenger_max_corr": 0.0291,
+        "challenger_cost15_ok": true,
+        "gates_passed": {
+          "champion_decay_triggered": true,
+          "champion_t126_below_floor": true,
+          "challenger_exp_positive": true,
+          "challenger_cost15_positive": true,
+          "challenger_t63_above_min": true,
+          "challenger_hazard_low": true,
+          "challenger_corr_below_max": true
+        },
+        "status": "SHADOW_PROMOTED_PAPER_ONLY",
+        "human_approved": false,
+        "notes": "Intra-year purged Champion-Challenger Arena shadow swap.",
+        "proposal_id": "ec13eaaf021ece50"
+      },
+      {
+        "day_id": 19928,
+        "demoted_champion": "XAUUSD_20c888a73af7dcd0",
+        "promoted_challenger": "SPXUSD_3d74b72a54f3c249",
+        "champion_decay_hazard": 1.0,
+        "champion_t126_sharpe": -3.3504,
+        "challenger_t63_sharpe": 3.2631,
+        "challenger_exp_sharpe": 0.6132,
+        "challenger_max_corr": 0.0734,
+        "challenger_cost15_ok": true,
+        "gates_passed": {
+          "champion_decay_triggered": true,
+          "champion_t126_below_floor": true,
+          "challenger_exp_positive": true,
+          "challenger_cost15_positive": true,
+          "challenger_t63_above_min": true,
+          "challenger_hazard_low": true,
+          "challenger_corr_below_max": true
+        },
+        "status": "SHADOW_PROMOTED_PAPER_ONLY",
+        "human_approved": false,
+        "notes": "Intra-year purged Champion-Challenger Arena shadow swap.",
+        "proposal_id": "49f2685156c00f42"
+      },
+      {
+        "day_id": 20180,
+        "demoted_champion": "NSXUSD_8a35b16d7079c624",
+        "promoted_challenger": "NSXUSD_343a3b34ca4eaa0b",
+        "champion_decay_hazard": 0.8929,
+        "champion_t126_sharpe": -5.3739,
+        "challenger_t63_sharpe": 4.6919,
+        "challenger_exp_sharpe": 0.7494,
+        "challenger_max_corr": 0.0564,
+        "challenger_cost15_ok": true,
+        "gates_passed": {
+          "champion_decay_triggered": true,
+          "champion_t126_below_floor": true,
+          "challenger_exp_positive": true,
+          "challenger_cost15_positive": true,
+          "challenger_t63_above_min": true,
+          "challenger_hazard_low": true,
+          "challenger_corr_below_max": true
+        },
+        "status": "SHADOW_PROMOTED_PAPER_ONLY",
+        "human_approved": false,
+        "notes": "Intra-year purged Champion-Challenger Arena shadow swap.",
+        "proposal_id": "d2cf31ef8731ecc8"
+      },
+      {
+        "day_id": 20684,
+        "demoted_champion": "BTCUSDT_d3d00572853fc031",
+        "promoted_challenger": "GBPJPY_57946abdca17b0e9",
+        "champion_decay_hazard": 0.9762,
+        "champion_t126_sharpe": -2.9653,
+        "challenger_t63_sharpe": 3.2603,
+        "challenger_exp_sharpe": 0.5443,
+        "challenger_max_corr": 0.0371,
+        "challenger_cost15_ok": true,
+        "gates_passed": {
+          "champion_decay_triggered": true,
+          "champion_t126_below_floor": true,
+          "challenger_exp_positive": true,
+          "challenger_cost15_positive": true,
+          "challenger_t63_above_min": true,
+          "challenger_hazard_low": true,
+          "challenger_corr_below_max": true
+        },
+        "status": "SHADOW_PROMOTED_PAPER_ONLY",
+        "human_approved": false,
+        "notes": "Intra-year purged Champion-Challenger Arena shadow swap.",
+        "proposal_id": "6ef4f63222c66abd"
+      }
+    ]
+  },
+  "flagship_splits": {
+    "discovery": {
+      "n_days": 6121,
+      "elapsed_years": 17.969,
+      "obs_per_year": 340.65,
+      "sharpe_ddof1": 2.2553,
+      "total_return_pct": 592.65,
+      "mean_ann_pct": 32.98,
+      "max_dd_pct": 9.39,
+      "max_dd_pct_compounding": 9.01,
+      "worst_day_pct": -3.74
+    },
+    "discovery_full_universe_2017_2021": {
+      "n_days": 1597,
+      "elapsed_years": 4.372,
+      "obs_per_year": 365.25,
+      "sharpe_ddof1": 3.5561,
+      "total_return_pct": 272.96,
+      "mean_ann_pct": 62.43,
+      "max_dd_pct": 6.81,
+      "max_dd_pct_compounding": 6.62,
+      "worst_day_pct": -2.37
+    },
+    "validation_2022_2023_10thgen": {
+      "n_days": 730,
+      "elapsed_years": 1.999,
+      "obs_per_year": 365.25,
+      "sharpe_ddof1": 0.9957,
+      "total_return_pct": 17.65,
+      "mean_ann_pct": 8.83,
+      "max_dd_pct": 8.92,
+      "max_dd_pct_compounding": 8.63,
+      "worst_day_pct": -2.18
+    },
+    "holdout_2024_2026_10thgen": {
+      "n_days": 1091,
+      "elapsed_years": 2.987,
+      "obs_per_year": 365.25,
+      "sharpe_ddof1": 0.4836,
+      "total_return_pct": 2.89,
+      "mean_ann_pct": 0.97,
+      "max_dd_pct": 3.05,
+      "max_dd_pct_compounding": 3.03,
+      "worst_day_pct": -0.42
+    }
+  },
+  "flagship_cost_1_5x_summary": {
+    "n_days": 7942,
+    "n_years": 23,
+    "elapsed_years": 22.954,
+    "obs_per_year": 345.99,
+    "total_return_fixed_pct": 525.04,
+    "mean_annual_return_fixed_pct": 22.87,
+    "cagr_comp_pct": 24.77,
+    "final_equity_fixed": 625036.68,
+    "final_equity_comp": 16071170.1,
+    "sharpe_ddof1": 1.8667,
+    "max_dd_pct_peak_to_trough": 8.02,
+    "max_dd_pct_init_scaled_trail": 9.56,
+    "max_dd_pct_static_from_start": 4.51,
+    "worst_day_pct": -3.83,
+    "days_lt_minus_5pct": 0,
+    "years_ge_25pct": 9,
+    "years_positive": 21,
+    "paused_days": 1,
+    "max_dd_pct_compounding": 9.57,
+    "worst_180d_dd_pct_comp": 9.21,
+    "roster_switches": 21,
+    "challenger_swaps": 16
+  },
+  "institutional_13_metrics": {
+    "cagr_comp_pct": 29.49,
+    "mean_annual_return_fixed_pct": 26.71,
+    "sharpe_ratio": 2.018,
+    "sortino_ratio": 5.1464,
+    "calmar_comp": 3.2733,
+    "calmar_fixed": 3.7637,
+    "max_dd_fixed_pct": 7.1,
+    "max_dd_compounding_pct": 9.01,
+    "worst_180d_dd_pct_comp": 9.01,
+    "profit_factor": 1.7225,
+    "expectancy_daily_pct": 0.0772,
+    "expectancy_trade_r": 0.2577,
+    "cvar_95_daily_pct": -1.0087,
+    "cvar_99_daily_pct": -1.5909,
+    "deflated_sharpe_ratio": 0.999983,
+    "psr": 1.0,
+    "sr_star_ann": 1.3199,
+    "pbo": 0.1,
+    "mean_pairwise_sleeve_corr": 0.006,
+    "max_pairwise_sleeve_corr": 0.0903,
+    "effective_n_uncorrelated_bets": 15.883,
+    "estimated_portfolio_capacity_usd": 10241251256.23,
+    "small_cap_advantage_score": 0.5285,
+    "alpha_half_life_days": null,
+    "rolling_sharpe_decay_slope": 0.0017,
+    "performance_decay_alert": false,
+    "obs_per_year": 345.99,
+    "elapsed_years": 22.954,
+    "n_days": 7942,
+    "n_trials": 4403967024
+  },
+  "five_edges_scorecard": {
+    "information_edge": {
+      "score": 86.0,
+      "evidence": "16 verified data streams, 9 causal drivers confirmed"
+    },
+    "analytical_edge": {
+      "score": 91.45,
+      "evidence": "43 families, DSR=1.000, Sharpe=2.02, PBO=0.100"
+    },
+    "structural_edge": {
+      "score": 81.04,
+      "evidence": "Neff=15.88 bets, CompDD=9.01%, PF=1.72, adv_survival=66.4%"
+    },
+    "capacity_edge": {
+      "score": 51.99,
+      "evidence": "small_cap_adv=0.53, est_capacity=$10,241,251,256"
+    },
+    "adaptive_edge": {
+      "score": 55.0,
+      "evidence": "meta_sharpe_uplift=-0.13, challenger_win_rate=66.7%, decay_alert=False"
+    },
+    "composite_edge_score": 73.1
+  },
+  "adversarial_game_theory_stress": {
+    "baseline": {
+      "sharpe": 1.7222,
+      "total_return_pct": 37610.42,
+      "max_dd_compounding_pct": 9.01
+    },
+    "scenarios": {
+      "copycat_crowding_decay": {
+        "sharpe": 1.1066,
+        "total_return_pct": 2514.42,
+        "max_dd_compounding_pct": 21.01
+      },
+      "predatory_stop_hunt": {
+        "sharpe": 1.0711,
+        "total_return_pct": 4437.31,
+        "max_dd_compounding_pct": 22.99
+      },
+      "liquidity_crisis_cost_surge": {
+        "sharpe": 1.5473,
+        "total_return_pct": 19645.33,
+        "max_dd_compounding_pct": 10.8
+      },
+      "adversarial_block_bootstrap_p10": {
+        "sharpe": 1.4982,
+        "total_return_pct": 14203.12,
+        "max_dd_compounding_pct": 16.53
+      }
+    },
+    "nash_equilibrium_sharpe": 1.0711,
+    "adversarial_survival_score": 0.6639,
+    "passed_adversarial_gate": true
+  },
+  "capacity_summary": {
+    "max_capacity_usd": 10241251256.23,
+    "estimated_portfolio_capacity_usd": 10241251256.23,
+    "small_cap_advantage_score": 0.5285,
+    "mean_edge_retention_100k": 0.9775,
+    "mean_edge_retention_500m": 0.7626
+  },
+  "capacity_by_class": {
+    "Crypto": {
+      "impact_at_100k_bps": 2.7776,
+      "impact_at_10m_bps": 7.5257,
+      "impact_at_500m_bps": 39.5547,
+      "max_capacity_usd": 17112712082.5017,
+      "small_cap_advantage_score": 0.4859
+    },
+    "Energy": {
+      "impact_at_100k_bps": 1.6646,
+      "impact_at_10m_bps": 3.1455,
+      "impact_at_500m_bps": 13.1352,
+      "max_capacity_usd": 283102214038.5162,
+      "small_cap_advantage_score": 0.3791
+    },
+    "FX_Carry": {
+      "impact_at_100k_bps": 0.7356,
+      "impact_at_10m_bps": 1.6629,
+      "impact_at_500m_bps": 7.9177,
+      "max_capacity_usd": 57289040543.2148,
+      "small_cap_advantage_score": 0.6986
+    },
+    "FX_Major": {
+      "impact_at_100k_bps": 0.3945,
+      "impact_at_10m_bps": 0.7543,
+      "impact_at_500m_bps": 3.1813,
+      "max_capacity_usd": 3682644070738.628,
+      "small_cap_advantage_score": 0.4794
+    },
+    "Metals": {
+      "impact_at_100k_bps": 0.8404,
+      "impact_at_10m_bps": 1.6545,
+      "impact_at_500m_bps": 7.146,
+      "max_capacity_usd": 23819775611.6588,
+      "small_cap_advantage_score": 0.5045
+    },
+    "US_Index": {
+      "impact_at_100k_bps": 0.8842,
+      "impact_at_10m_bps": 1.5363,
+      "impact_at_500m_bps": 5.9347,
+      "max_capacity_usd": 226579463983.4206,
+      "small_cap_advantage_score": 0.4418
+    }
+  },
+  "dsr_discovery": {
+    "sr_ann": 2.2553,
+    "sr_daily": 0.122193,
+    "psr": 1.0,
+    "dsr": 0.999973,
+    "sr_star_ann": 1.4919,
+    "n_days": 6121,
+    "n_trials": 4403967024,
+    "skew": 3.7807,
+    "kurtosis": 28.7922
+  },
+  "pool_cpcv_pbo_long": {
+    "pbo": 0.1,
+    "n_combos": 70,
+    "median_logit": 0.9163,
+    "mean_is_sharpe": 0.8505,
+    "mean_oos_sharpe": 0.6692,
+    "oos_positive_rate": 1.0,
+    "status": "OK"
+  },
+  "block_bootstrap_ci": {
+    "n_draws": 2000,
+    "block_len": 20,
+    "sharpe_ci95": [
+      1.4245,
+      2.0119
+    ],
+    "annual_return_pct_ci95": [
+      15.22,
+      23.91
+    ],
+    "prob_sharpe_gt_0": 1.0,
+    "prob_sharpe_gt_1": 1.0,
+    "prob_sharpe_gt_2": 0.033
+  },
+  "prop_challenges": {
+    "discovery": {
+      "static": {
+        "mode": "STATIC_DD",
+        "n_challenges": 610,
+        "p1_pass_rate_pct": 69.84,
+        "p1_p2_pass_rate_pct": 65.57,
+        "fail_daily_dd_count": 0,
+        "fail_overall_dd_count": 0,
+        "timeout_count": 210,
+        "median_days_p1_pass": 70,
+        "median_days_p1_p2_pass": 109
+      },
+      "trailing": {
+        "mode": "TRAILING_DD",
+        "n_challenges": 610,
+        "p1_pass_rate_pct": 69.84,
+        "p1_p2_pass_rate_pct": 65.57,
+        "fail_daily_dd_count": 0,
+        "fail_overall_dd_count": 0,
+        "timeout_count": 210,
+        "median_days_p1_pass": 70,
+        "median_days_p1_p2_pass": 109
+      }
+    },
+    "validation": {
+      "static": {
+        "mode": "STATIC_DD",
+        "n_challenges": 70,
+        "p1_pass_rate_pct": 24.29,
+        "p1_p2_pass_rate_pct": 18.57,
+        "fail_daily_dd_count": 0,
+        "fail_overall_dd_count": 0,
+        "timeout_count": 57,
+        "median_days_p1_pass": 90,
+        "median_days_p1_p2_pass": 132
+      },
+      "trailing": {
+        "mode": "TRAILING_DD",
+        "n_challenges": 70,
+        "p1_pass_rate_pct": 24.29,
+        "p1_p2_pass_rate_pct": 18.57,
+        "fail_daily_dd_count": 0,
+        "fail_overall_dd_count": 0,
+        "timeout_count": 57,
+        "median_days_p1_pass": 90,
+        "median_days_p1_p2_pass": 132
+      }
+    },
+    "holdout": {
+      "static": {
+        "mode": "STATIC_DD",
+        "n_challenges": 107,
+        "p1_pass_rate_pct": 0.0,
+        "p1_p2_pass_rate_pct": 0.0,
+        "fail_daily_dd_count": 0,
+        "fail_overall_dd_count": 0,
+        "timeout_count": 107,
+        "median_days_p1_pass": null,
+        "median_days_p1_p2_pass": null
+      },
+      "trailing": {
+        "mode": "TRAILING_DD",
+        "n_challenges": 107,
+        "p1_pass_rate_pct": 0.0,
+        "p1_p2_pass_rate_pct": 0.0,
+        "fail_daily_dd_count": 0,
+        "fail_overall_dd_count": 0,
+        "timeout_count": 107,
+        "median_days_p1_pass": null,
+        "median_days_p1_p2_pass": null
+      }
+    }
+  },
+  "part1_abm_alpha_discovery": {
+    "abm_n_bars": 1800,
+    "abm_forced_liq_events": 107,
+    "abm_stop_hunt_bars": 107,
+    "n_families_evaluated": 43,
+    "abm_discovery_evals": 283,
+    "family_results": [
+      {
+        "family": "macd_mom",
+        "group": "base_25",
+        "n_trades": 74,
+        "net_r": 18.482,
+        "sharpe": 4.0165,
+        "max_dd_r": 3.956
+      },
+      {
+        "family": "psar_trend",
+        "group": "base_25",
+        "n_trades": 88,
+        "net_r": 22.234,
+        "sharpe": 3.318,
+        "max_dd_r": 7.434
+      },
+      {
+        "family": "kalman_trend",
+        "group": "base_25",
+        "n_trades": 49,
+        "net_r": 10.423,
+        "sharpe": 2.0586,
+        "max_dd_r": 7.5
+      },
+      {
+        "family": "fpt_drift",
+        "group": "base_25",
+        "n_trades": 92,
+        "net_r": 9.673,
+        "sharpe": 1.4602,
+        "max_dd_r": 10.239
+      },
+      {
+        "family": "ema_cross",
+        "group": "base_25",
+        "n_trades": 43,
+        "net_r": 4.917,
+        "sharpe": 1.287,
+        "max_dd_r": 3.951
+      },
+      {
+        "family": "flow_toxicity_vpin_absorption",
+        "group": "phase11_participant",
+        "n_trades": 58,
+        "net_r": 3.18,
+        "sharpe": 1.1866,
+        "max_dd_r": 3.969
+      },
+      {
+        "family": "multi_horizon_hurst_switch",
+        "group": "phase3_regime",
+        "n_trades": 58,
+        "net_r": 3.399,
+        "sharpe": 1.129,
+        "max_dd_r": 3.02
+      },
+      {
+        "family": "volatility_squeeze_breakout",
+        "group": "phase3_regime",
+        "n_trades": 97,
+        "net_r": 4.902,
+        "sharpe": 0.959,
+        "max_dd_r": 5.619
+      },
+      {
+        "family": "donchian_breakout",
+        "group": "base_25",
+        "n_trades": 48,
+        "net_r": 3.719,
+        "sharpe": 0.9555,
+        "max_dd_r": 4.92
+      },
+      {
+        "family": "micro_clv_rev",
+        "group": "base_25",
+        "n_trades": 86,
+        "net_r": 4.09,
+        "sharpe": 0.901,
+        "max_dd_r": 11.261
+      },
+      {
+        "family": "vix_expansion_crisis_trend",
+        "group": "phase5_macro_crisis",
+        "n_trades": 6,
+        "net_r": 0.882,
+        "sharpe": 0.5582,
+        "max_dd_r": 1.471
+      },
+      {
+        "family": "dual_timeframe_macro_pullback",
+        "group": "phase5_macro_crisis",
+        "n_trades": 29,
+        "net_r": 1.717,
+        "sharpe": 0.5253,
+        "max_dd_r": 4.331
+      },
+      {
+        "family": "session_fix_rebalance_flow",
+        "group": "phase11_participant",
+        "n_trades": 78,
+        "net_r": 0.432,
+        "sharpe": 0.2053,
+        "max_dd_r": 4.909
+      },
+      {
+        "family": "engulfing_confirm",
+        "group": "base_25",
+        "n_trades": 111,
+        "net_r": 0.858,
+        "sharpe": 0.2023,
+        "max_dd_r": 6.576
+      },
+      {
+        "family": "rsi_divergence",
+        "group": "base_25",
+        "n_trades": 10,
+        "net_r": 0.254,
+        "sharpe": 0.1546,
+        "max_dd_r": 2.566
+      },
+      {
+        "family": "hurst_breakout",
+        "group": "base_25",
+        "n_trades": 6,
+        "net_r": 0.212,
+        "sharpe": 0.1489,
+        "max_dd_r": 1.368
+      },
+      {
+        "family": "fft_cycle",
+        "group": "base_25",
+        "n_trades": 0,
+        "net_r": 0.0,
+        "sharpe": 0.0,
+        "max_dd_r": 0.0
+      },
+      {
+        "family": "wasserstein_shift",
+        "group": "base_25",
+        "n_trades": 0,
+        "net_r": 0.0,
+        "sharpe": 0.0,
+        "max_dd_r": 0.0
+      },
+      {
+        "family": "path_sig_momentum",
+        "group": "base_25",
+        "n_trades": 0,
+        "net_r": 0.0,
+        "sharpe": 0.0,
+        "max_dd_r": 0.0
+      },
+      {
+        "family": "stat_arb_real_yield",
+        "group": "base_25",
+        "n_trades": 0,
+        "net_r": 0.0,
+        "sharpe": 0.0,
+        "max_dd_r": 0.0
+      },
+      {
+        "family": "stat_arb_dxy",
+        "group": "base_25",
+        "n_trades": 0,
+        "net_r": 0.0,
+        "sharpe": 0.0,
+        "max_dd_r": 0.0
+      },
+      {
+        "family": "macro_rate_trend_breakout",
+        "group": "phase5_macro_crisis",
+        "n_trades": 50,
+        "net_r": -0.045,
+        "sharpe": -0.0106,
+        "max_dd_r": 6.015
+      },
+      {
+        "family": "funding_carry_squeeze_asymmetry",
+        "group": "phase11_participant",
+        "n_trades": 7,
+        "net_r": -0.492,
+        "sharpe": -0.3051,
+        "max_dd_r": 2.796
+      },
+      {
+        "family": "cross_horizon_tsmom_volscale",
+        "group": "phase5_macro_crisis",
+        "n_trades": 32,
+        "net_r": -4.405,
+        "sharpe": -1.201,
+        "max_dd_r": 13.232
+      },
+      {
+        "family": "vol_adjusted_carry_momentum",
+        "group": "phase3_regime",
+        "n_trades": 58,
+        "net_r": -6.109,
+        "sharpe": -1.3454,
+        "max_dd_r": 8.513
+      },
+      {
+        "family": "entropy_breakout",
+        "group": "base_25",
+        "n_trades": 13,
+        "net_r": -2.749,
+        "sharpe": -1.523,
+        "max_dd_r": 3.401
+      },
+      {
+        "family": "asymmetric_skew_trend",
+        "group": "phase3_regime",
+        "n_trades": 35,
+        "net_r": -5.286,
+        "sharpe": -1.5431,
+        "max_dd_r": 8.664
+      },
+      {
+        "family": "crowded_algo_herding_contrarian",
+        "group": "phase11_participant",
+        "n_trades": 46,
+        "net_r": -4.797,
+        "sharpe": -1.5772,
+        "max_dd_r": 6.006
+      },
+      {
+        "family": "liquidity_sweep_reversal",
+        "group": "phase3_regime",
+        "n_trades": 58,
+        "net_r": -4.016,
+        "sharpe": -1.593,
+        "max_dd_r": 7.658
+      },
+      {
+        "family": "dealer_gamma_pin_exhaustion",
+        "group": "phase11_participant",
+        "n_trades": 166,
+        "net_r": -10.588,
+        "sharpe": -1.8315,
+        "max_dd_r": 19.428
+      },
+      {
+        "family": "wavelet_momentum",
+        "group": "base_25",
+        "n_trades": 54,
+        "net_r": -4.726,
+        "sharpe": -1.8503,
+        "max_dd_r": 6.72
+      },
+      {
+        "family": "ou_reversion",
+        "group": "base_25",
+        "n_trades": 126,
+        "net_r": -12.257,
+        "sharpe": -2.2435,
+        "max_dd_r": 16.908
+      },
+      {
+        "family": "forced_liquidation_cascade_reversal",
+        "group": "phase11_participant",
+        "n_trades": 35,
+        "net_r": -6.76,
+        "sharpe": -2.791,
+        "max_dd_r": 6.76
+      },
+      {
+        "family": "rsi_reversion",
+        "group": "base_25",
+        "n_trades": 56,
+        "net_r": -11.164,
+        "sharpe": -2.8013,
+        "max_dd_r": 11.682
+      },
+      {
+        "family": "volatility_regime_mean_reversion",
+        "group": "phase5_macro_crisis",
+        "n_trades": 25,
+        "net_r": -7.219,
+        "sharpe": -3.4004,
+        "max_dd_r": 7.555
+      },
+      {
+        "family": "pivot_bounce",
+        "group": "base_25",
+        "n_trades": 98,
+        "net_r": -10.901,
+        "sharpe": -3.771,
+        "max_dd_r": 11.55
+      },
+      {
+        "family": "post_shock_fade",
+        "group": "phase3_regime",
+        "n_trades": 57,
+        "net_r": -12.532,
+        "sharpe": -3.864,
+        "max_dd_r": 16.164
+      },
+      {
+        "family": "ichimoku_trend",
+        "group": "base_25",
+        "n_trades": 29,
+        "net_r": -9.538,
+        "sharpe": -4.0335,
+        "max_dd_r": 9.822
+      },
+      {
+        "family": "zscore_mr",
+        "group": "base_25",
+        "n_trades": 218,
+        "net_r": -29.2,
+        "sharpe": -5.3721,
+        "max_dd_r": 31.445
+      },
+      {
+        "family": "short_bias_breakdown_momentum",
+        "group": "phase5_macro_crisis",
+        "n_trades": 34,
+        "net_r": -12.335,
+        "sharpe": -5.7217,
+        "max_dd_r": 14.711
+      },
+      {
+        "family": "stoch_rev",
+        "group": "base_25",
+        "n_trades": 65,
+        "net_r": -21.053,
+        "sharpe": -6.3261,
+        "max_dd_r": 21.71
+      },
+      {
+        "family": "kalman_innov_rev",
+        "group": "base_25",
+        "n_trades": 208,
+        "net_r": -43.555,
+        "sharpe": -8.5837,
+        "max_dd_r": 44.453
+      },
+      {
+        "family": "bb_reversion",
+        "group": "base_25",
+        "n_trades": 90,
+        "net_r": -35.104,
+        "sharpe": -8.9437,
+        "max_dd_r": 35.265
+      }
+    ],
+    "phase11_exact_vs_c_max_diff_r": 0.0,
+    "phase11_reconciliation_diffs": {
+      "forced_liquidation_cascade_reversal": 0.0,
+      "dealer_gamma_pin_exhaustion": 0.0,
+      "crowded_algo_herding_contrarian": 0.0,
+      "flow_toxicity_vpin_absorption": 0.0,
+      "session_fix_rebalance_flow": 0.0,
+      "funding_carry_squeeze_asymmetry": 0.0
+    },
+    "double_ml_reports": {
+      "vpin_toxicity_z": {
+        "raw_beta": -0.000252,
+        "raw_t_stat": -1.942,
+        "theta_causal": -0.000261,
+        "se_robust": 0.000129,
+        "t_stat": -2.0253,
+        "p_value": 0.04283413726347415,
+        "retention_ratio": 1.0323,
+        "env_invariance_score": 0.396,
+        "env_thetas": [
+          -0.000913,
+          -0.000605,
+          0.000326,
+          0.000275
+        ],
+        "confounder_r2_t": 0.0,
+        "confounder_r2_y": 0.0,
+        "confounder_names": [
+          "lagged_12b_drift",
+          "rolling_24b_vol"
+        ],
+        "n_obs": 1674,
+        "causal_mechanism": "NOISE"
+      },
+      "kyle_lambda_z": {
+        "raw_beta": -4.5e-05,
+        "raw_t_stat": -0.2829,
+        "theta_causal": -4.8e-05,
+        "se_robust": 0.000163,
+        "t_stat": -0.2966,
+        "p_value": 0.766804492014084,
+        "retention_ratio": 1.073,
+        "env_invariance_score": 0.3232,
+        "env_thetas": [
+          0.000343,
+          6.8e-05,
+          -0.000348,
+          -0.000211
+        ],
+        "confounder_r2_t": 0.006,
+        "confounder_r2_y": 0.0,
+        "confounder_names": [
+          "lagged_12b_drift",
+          "rolling_24b_vol"
+        ],
+        "n_obs": 1674,
+        "causal_mechanism": "NOISE"
+      },
+      "forced_liq_pressure": {
+        "raw_beta": -2e-05,
+        "raw_t_stat": -0.0622,
+        "theta_causal": 0.000218,
+        "se_robust": 0.000336,
+        "t_stat": 0.6489,
+        "p_value": 0.5163929777994056,
+        "retention_ratio": 0.0,
+        "env_invariance_score": 0.2865,
+        "env_thetas": [
+          0.001246,
+          0.000462,
+          -0.001128,
+          -0.000471
+        ],
+        "confounder_r2_t": 0.0793,
+        "confounder_r2_y": 0.0,
+        "confounder_names": [
+          "lagged_12b_drift",
+          "rolling_24b_vol"
+        ],
+        "n_obs": 1674,
+        "causal_mechanism": "NOISE"
+      },
+      "algo_crowding_sync": {
+        "raw_beta": -0.001942,
+        "raw_t_stat": -5.6945,
+        "theta_causal": -0.003003,
+        "se_robust": 0.000591,
+        "t_stat": -5.0825,
+        "p_value": 3.724245562167471e-07,
+        "retention_ratio": 1.546,
+        "env_invariance_score": 0.6328,
+        "env_thetas": [
+          0.001351,
+          -0.002996,
+          -0.004271,
+          -0.00464
+        ],
+        "confounder_r2_t": 0.6264,
+        "confounder_r2_y": 0.0,
+        "confounder_names": [
+          "lagged_12b_drift",
+          "rolling_24b_vol"
+        ],
+        "n_obs": 1674,
+        "causal_mechanism": "GENUINE_STRUCTURAL_DRIVER"
+      },
+      "gamma_pin_magnet": {
+        "raw_beta": -0.005339,
+        "raw_t_stat": -6.5177,
+        "theta_causal": -0.00541,
+        "se_robust": 0.000903,
+        "t_stat": -5.9888,
+        "p_value": 2.1141222323415005e-09,
+        "retention_ratio": 1.0134,
+        "env_invariance_score": 0.6355,
+        "env_thetas": [
+          0.002422,
+          -0.009355,
+          -0.006913,
+          -0.006411
+        ],
+        "confounder_r2_t": 0.0904,
+        "confounder_r2_y": 0.0,
+        "confounder_names": [
+          "lagged_12b_drift",
+          "rolling_24b_vol"
+        ],
+        "n_obs": 1674,
+        "causal_mechanism": "GENUINE_STRUCTURAL_DRIVER"
+      },
+      "carry_funding_crowding": {
+        "raw_beta": -0.001371,
+        "raw_t_stat": -7.0249,
+        "theta_causal": -0.000983,
+        "se_robust": 0.000204,
+        "t_stat": -4.806,
+        "p_value": 1.539514147549179e-06,
+        "retention_ratio": 0.717,
+        "env_invariance_score": 0.7929,
+        "env_thetas": [
+          -0.000486,
+          -0.000699,
+          -0.002077,
+          -0.0037
+        ],
+        "confounder_r2_t": 0.0511,
+        "confounder_r2_y": 0.0,
+        "confounder_names": [
+          "lagged_12b_drift",
+          "rolling_24b_vol"
+        ],
+        "n_obs": 1674,
+        "causal_mechanism": "GENUINE_STRUCTURAL_DRIVER"
+      },
+      "abm_gt_forced_liq_flow": {
+        "raw_beta": -0.002599,
+        "raw_t_stat": -5.2461,
+        "theta_causal": -0.002378,
+        "se_robust": 0.000553,
+        "t_stat": -4.3005,
+        "p_value": 1.7042374865635207e-05,
+        "retention_ratio": 0.9148,
+        "env_invariance_score": 0.8226,
+        "env_thetas": [
+          -0.001131,
+          -0.000979,
+          -0.003342,
+          -0.004011
+        ],
+        "confounder_r2_t": 0.1686,
+        "confounder_r2_y": 0.0,
+        "confounder_names": [
+          "lagged_12b_drift",
+          "rolling_24b_vol"
+        ],
+        "n_obs": 1674,
+        "causal_mechanism": "GENUINE_STRUCTURAL_DRIVER"
+      }
+    },
+    "symbolic_causal_top5": [
+      {
+        "formula": "(carry_funding_crowding / -0.800)",
+        "expr_dict": {
+          "k": "binary",
+          "v": "safe_div",
+          "l": {
+            "k": "feat",
+            "v": "carry_funding_crowding"
+          },
+          "r": {
+            "k": "const",
+            "v": -0.8
+          }
+        },
+        "depth": 2,
+        "size": 3,
+        "fitness": 0.15637,
+        "mean_ic": 0.256,
+        "min_env_ic": 0.1678,
+        "env_ics": [
+          0.2702,
+          0.1678,
+          0.2521,
+          0.3341
+        ],
+        "env_invariance_score": 0.776,
+        "theta_causal": 0.000667,
+        "raw_beta": 0.000863,
+        "retention_ratio": 0.7729,
+        "t_stat": 3.8923,
+        "p_value": 9.930367263823331e-05,
+        "causal_mechanism": "GENUINE_STRUCTURAL_DRIVER"
+      },
+      {
+        "formula": "((carry_funding_crowding / -0.800) - min(wick_asym, -0.800))",
+        "expr_dict": {
+          "k": "binary",
+          "v": "sub",
+          "l": {
+            "k": "binary",
+            "v": "safe_div",
+            "l": {
+              "k": "feat",
+              "v": "carry_funding_crowding"
+            },
+            "r": {
+              "k": "const",
+              "v": -0.8
+            }
+          },
+          "r": {
+            "k": "binary",
+            "v": "min",
+            "l": {
+              "k": "feat",
+              "v": "wick_asym"
+            },
+            "r": {
+              "k": "const",
+              "v": -0.8
+            }
+          }
+        },
+        "depth": 3,
+        "size": 7,
+        "fitness": 0.10837,
+        "mean_ic": 0.256,
+        "min_env_ic": 0.1678,
+        "env_ics": [
+          0.2702,
+          0.1678,
+          0.2521,
+          0.3341
+        ],
+        "env_invariance_score": 0.776,
+        "theta_causal": 0.000667,
+        "raw_beta": 0.000863,
+        "retention_ratio": 0.7729,
+        "t_stat": 3.8923,
+        "p_value": 9.930367263823331e-05,
+        "causal_mechanism": "GENUINE_STRUCTURAL_DRIVER"
+      },
+      {
+        "formula": "((carry_funding_crowding / -0.800) - (algo_crowding_sync - wick_asym))",
+        "expr_dict": {
+          "k": "binary",
+          "v": "sub",
+          "l": {
+            "k": "binary",
+            "v": "safe_div",
+            "l": {
+              "k": "feat",
+              "v": "carry_funding_crowding"
+            },
+            "r": {
+              "k": "const",
+              "v": -0.8
+            }
+          },
+          "r": {
+            "k": "binary",
+            "v": "sub",
+            "l": {
+              "k": "feat",
+              "v": "algo_crowding_sync"
+            },
+            "r": {
+              "k": "feat",
+              "v": "wick_asym"
+            }
+          }
+        },
+        "depth": 3,
+        "size": 7,
+        "fitness": 0.10674,
+        "mean_ic": 0.2511,
+        "min_env_ic": 0.1827,
+        "env_ics": [
+          0.2177,
+          0.1827,
+          0.2296,
+          0.3745
+        ],
+        "env_invariance_score": 0.7696,
+        "theta_causal": 0.0007,
+        "raw_beta": 0.000716,
+        "retention_ratio": 0.9772,
+        "t_stat": 4.293,
+        "p_value": 1.762659340123852e-05,
+        "causal_mechanism": "GENUINE_STRUCTURAL_DRIVER"
+      },
+      {
+        "formula": "((carry_funding_crowding / -0.800) - min(wick_asym, algo_crowding_sync))",
+        "expr_dict": {
+          "k": "binary",
+          "v": "sub",
+          "l": {
+            "k": "binary",
+            "v": "safe_div",
+            "l": {
+              "k": "feat",
+              "v": "carry_funding_crowding"
+            },
+            "r": {
+              "k": "const",
+              "v": -0.8
+            }
+          },
+          "r": {
+            "k": "binary",
+            "v": "min",
+            "l": {
+              "k": "feat",
+              "v": "wick_asym"
+            },
+            "r": {
+              "k": "feat",
+              "v": "algo_crowding_sync"
+            }
+          }
+        },
+        "depth": 3,
+        "size": 7,
+        "fitness": 0.09995,
+        "mean_ic": 0.2416,
+        "min_env_ic": 0.1638,
+        "env_ics": [
+          0.2683,
+          0.1638,
+          0.2196,
+          0.3146
+        ],
+        "env_invariance_score": 0.6314,
+        "theta_causal": 0.000543,
+        "raw_beta": 0.000697,
+        "retention_ratio": 0.779,
+        "t_stat": 3.3313,
+        "p_value": 0.0008643146209738959,
+        "causal_mechanism": "GENUINE_STRUCTURAL_DRIVER"
+      },
+      {
+        "formula": "((carry_funding_crowding / -0.800) - ret5_z)",
+        "expr_dict": {
+          "k": "binary",
+          "v": "sub",
+          "l": {
+            "k": "binary",
+            "v": "safe_div",
+            "l": {
+              "k": "feat",
+              "v": "carry_funding_crowding"
+            },
+            "r": {
+              "k": "const",
+              "v": -0.8
+            }
+          },
+          "r": {
+            "k": "feat",
+            "v": "ret5_z"
+          }
+        },
+        "depth": 3,
+        "size": 5,
+        "fitness": 0.08666,
+        "mean_ic": 0.19,
+        "min_env_ic": 0.1485,
+        "env_ics": [
+          0.1663,
+          0.15,
+          0.1485,
+          0.2952
+        ],
+        "env_invariance_score": 0.6182,
+        "theta_causal": 0.000422,
+        "raw_beta": 0.000432,
+        "retention_ratio": 0.9759,
+        "t_stat": 2.6987,
+        "p_value": 0.0069602183666703675,
+        "causal_mechanism": "GENUINE_STRUCTURAL_DRIVER"
+      }
+    ],
+    "n_verified_causal_drivers": 9
+  },
+  "cadence_operating_model": {
+    "realtime": {
+      "frequency": "tick_to_minute",
+      "actions": [
+        "Enforce execution spread/slippage guards and kill-switch checks",
+        "Track live fill latency and intraday margin utilization",
+        "Log shadow-order counterfactuals without altering active code"
+      ],
+      "inputs": [
+        "live_quotes",
+        "order_book_spreads",
+        "broker_positions",
+        "latency_telemetry"
+      ],
+      "safety_gate": "hard_risk_limit_and_disconnect_circuit_breaker"
+    },
+    "hourly": {
+      "frequency": "every_60m",
+      "actions": [
+        "Refresh short-horizon volatility, session liquidity, and bar integrity checks",
+        "Reconcile paper/live fills against simulated execution expectations",
+        "Raise anomaly alerts on data gaps or slippage drift"
+      ],
+      "inputs": [
+        "m1_h1_bars",
+        "reconciled_fills",
+        "cost_drift_metrics"
+      ],
+      "safety_gate": "data_freshness_and_reconciliation_tolerance"
+    },
+    "daily": {
+      "frequency": "utc_day_close",
+      "actions": [
+        "Update causal EXP3 weights from strictly closed t-1 returns",
+        "Update 5-regime probability simplex and covariance vol scaling",
+        "Compute causal decay hazard, CompDD brake, and next-day pause flag"
+      ],
+      "inputs": [
+        "closed_daily_sleeve_returns",
+        "causal_macro_panel",
+        "equity_comp_state"
+      ],
+      "safety_gate": "strict_prefix_invariance_and_zero_loss_clipping"
+    },
+    "weekly": {
+      "frequency": "every_5_trading_days",
+      "actions": [
+        "Audit Challenger shadow pool tracking error and correlation drift",
+        "Verify transaction cost 1.5x resilience and CVaR tail behavior",
+        "Publish institutional health digest and decay watchlist"
+      ],
+      "inputs": [
+        "shadow_challenger_ledger",
+        "cost_15x_returns",
+        "pairwise_corr_matrix"
+      ],
+      "safety_gate": "shadow_drift_and_cost_resilience_check"
+    },
+    "monthly": {
+      "frequency": "every_21_to_63_days",
+      "actions": [
+        "Run Champion-Challenger Arena checkpoint with 5-day purge",
+        "Generate audited PromotionProposal artifacts for decaying Champions",
+        "Refresh alpha capacity and institutional 13-metric scorecard"
+      ],
+      "inputs": [
+        "purged_expanding_returns",
+        "rolling_decay_hazard",
+        "capacity_telemetry"
+      ],
+      "safety_gate": "paper_only_shadow_promotion_gates"
+    },
+    "quarterly": {
+      "frequency": "every_63_to_252_days",
+      "actions": [
+        "Run nested walk-forward rebuild, CPCV/PBO, DSR, and adversarial stress suite",
+        "Review 5 Structural Edges scorecard and cross-regime stability",
+        "Submit eligible proposals for explicit human-approved controlled live transition"
+      ],
+      "inputs": [
+        "full_wfo_audit",
+        "cpcv_pbo_report",
+        "adversarial_suite",
+        "human_review_packet"
+      ],
+      "safety_gate": "human_approval_token_and_all_7_live_gates"
+    }
+  },
+  "live_governance_card": {
+    "mode": "PAPER_ONLY",
+    "autonomous_live_mutation_allowed": false,
+    "generated_utc": "2026-12-29 15:46:09 UTC",
+    "regime_names": {
+      "0": "BULL_TREND",
+      "1": "BEAR_TREND",
+      "2": "SIDEWAYS_RANGE",
+      "3": "HIGH_VOLATILITY",
+      "4": "LIQUIDITY_CRISIS"
+    },
+    "regime_probs": {
+      "BULL_TREND": 0.4319,
+      "BEAR_TREND": 0.2667,
+      "SIDEWAYS_RANGE": 0.2213,
+      "HIGH_VOLATILITY": 0.0685,
+      "LIQUIDITY_CRISIS": 0.0115
+    },
+    "dominant_regime": "BULL_TREND",
+    "entropy": 0.7978,
+    "crisis_prob": 0.0115,
+    "risk_throttle": 1.0,
+    "kill_switch_status": "NORMAL",
+    "sleeve_decay_health": {
+      "AUDJPY_990fc66981c0d89d": {
+        "current_decay_hazard": 0.0,
+        "is_decaying": false,
+        "recent_sharpe": 0.0,
+        "historical_sharpe": 0.3471,
+        "half_life_days": null,
+        "status": "HEALTHY"
+      },
+      "BCOUSD_101ce7549c92f095": {
+        "current_decay_hazard": 0.0,
+        "is_decaying": false,
+        "recent_sharpe": 1.2169,
+        "historical_sharpe": -2.1316,
+        "half_life_days": null,
+        "status": "HEALTHY"
+      },
+      "BCOUSD_6ad59737cc595ce3": {
+        "current_decay_hazard": 0.6068,
+        "is_decaying": false,
+        "recent_sharpe": -2.3798,
+        "historical_sharpe": -0.4877,
+        "half_life_days": 12279.03,
+        "status": "WATCH"
+      },
+      "BTCUSDT_84bd87c1d33533f3": {
+        "current_decay_hazard": 0.9484,
+        "is_decaying": true,
+        "recent_sharpe": -4.4716,
+        "historical_sharpe": 1.143,
+        "half_life_days": 28731.98,
+        "status": "DEMOTE_REVIEW"
+      },
+      "ETHUSDT_bd7b50792083fc71": {
+        "current_decay_hazard": 0.0,
+        "is_decaying": false,
+        "recent_sharpe": 1.5399,
+        "historical_sharpe": -1.472,
+        "half_life_days": null,
+        "status": "HEALTHY"
+      },
+      "GBPJPY_0de53f93abc7db72": {
+        "current_decay_hazard": 0.75,
+        "is_decaying": false,
+        "recent_sharpe": -4.6011,
+        "historical_sharpe": -1.229,
+        "half_life_days": 36500.0,
+        "status": "WATCH"
+      },
+      "GBPJPY_57946abdca17b0e9": {
+        "current_decay_hazard": 0.0,
+        "is_decaying": false,
+        "recent_sharpe": 1.6733,
+        "historical_sharpe": 1.0015,
+        "half_life_days": null,
+        "status": "HEALTHY"
+      },
+      "GBPJPY_bf3688f7e41ba064": {
+        "current_decay_hazard": 0.0,
+        "is_decaying": false,
+        "recent_sharpe": 1.6733,
+        "historical_sharpe": 0.4794,
+        "half_life_days": null,
+        "status": "HEALTHY"
+      },
+      "NSXUSD_93c3b0d540bcd592": {
+        "current_decay_hazard": 0.0,
+        "is_decaying": false,
+        "recent_sharpe": 1.9282,
+        "historical_sharpe": 0.6399,
+        "half_life_days": null,
+        "status": "HEALTHY"
+      },
+      "NSXUSD_b09196e5a2702b53": {
+        "current_decay_hazard": 0.0,
+        "is_decaying": false,
+        "recent_sharpe": 1.6733,
+        "historical_sharpe": 0.3068,
+        "half_life_days": null,
+        "status": "HEALTHY"
+      },
+      "SPXUSD_09dfe3d7246f8623": {
+        "current_decay_hazard": 0.0,
+        "is_decaying": false,
+        "recent_sharpe": 1.6733,
+        "historical_sharpe": 1.6622,
+        "half_life_days": null,
+        "status": "HEALTHY"
+      },
+      "SPXUSD_f2a6d09da6ba02ef": {
+        "current_decay_hazard": 0.75,
+        "is_decaying": false,
+        "recent_sharpe": 1.0253,
+        "historical_sharpe": 0.8608,
+        "half_life_days": null,
+        "status": "WATCH"
+      },
+      "USDJPY_5915ab4b1887f976": {
+        "current_decay_hazard": 0.75,
+        "is_decaying": false,
+        "recent_sharpe": -2.9294,
+        "historical_sharpe": 0.5579,
+        "half_life_days": null,
+        "status": "WATCH"
+      },
+      "USDJPY_6eaab181d497d904": {
+        "current_decay_hazard": 0.0,
+        "is_decaying": false,
+        "recent_sharpe": 1.6733,
+        "historical_sharpe": 0.3533,
+        "half_life_days": 21826.84,
+        "status": "HEALTHY"
+      },
+      "XAUUSD_5165c5746cf31888": {
+        "current_decay_hazard": 0.0,
+        "is_decaying": false,
+        "recent_sharpe": 0.0,
+        "historical_sharpe": -1.1849,
+        "half_life_days": null,
+        "status": "HEALTHY"
+      },
+      "XAUUSD_a3ba8a3bd12f0ced": {
+        "current_decay_hazard": 0.0,
+        "is_decaying": true,
+        "recent_sharpe": -2.1245,
+        "historical_sharpe": 0.8051,
+        "half_life_days": 16918.76,
+        "status": "HEALTHY"
+      }
+    }
+  },
+  "elapsed_sec": 153.03
+}

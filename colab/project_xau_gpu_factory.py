@@ -663,7 +663,7 @@ def reconstruct_signal_and_sl(
 ) -> tuple[np.ndarray, np.ndarray]:
     """Deterministically reconstruct `(sig_dir, sl_dist)` for exact CPU verification (supports all 31 families)."""
     src = str(sig_spec.get("source", "native"))
-    if src in ("phase3_alpha", "phase5_alpha", "xau_factory"):
+    if src in ("phase3_alpha", "phase5_alpha", "phase11_alpha", "xau_factory"):
         if repo_dir is not None and str(repo_dir) not in sys.path:
             sys.path.insert(0, str(repo_dir))
         if bars_data is None:
@@ -676,6 +676,9 @@ def reconstruct_signal_and_sl(
         elif src == "phase5_alpha":
             from xau_factory.features.phase5_alphas import compute_phase5_alpha
             sig_dir, _, _ = compute_phase5_alpha(bars_data, fam, threshold=th)
+        elif src == "phase11_alpha":
+            from xau_factory.features.phase11_participant_alphas import compute_phase11_alpha
+            sig_dir, _, _ = compute_phase11_alpha(bars_data, fam, threshold=th)
         else:
             from xau_factory.genome.compiler import build_feature_bank, compute_entry_signal
             fb = feature_bank
@@ -1978,6 +1981,15 @@ COLAB_PHASE5_ALPHA6_FAMILIES: tuple[str, ...] = (
     "cross_horizon_tsmom_volscale",
 )
 
+COLAB_PHASE11_PARTICIPANT6_FAMILIES: tuple[str, ...] = (
+    "forced_liquidation_cascade_reversal",
+    "dealer_gamma_pin_exhaustion",
+    "crowded_algo_herding_contrarian",
+    "flow_toxicity_vpin_absorption",
+    "session_fix_rebalance_flow",
+    "funding_carry_squeeze_asymmetry",
+)
+
 
 def detect_colab_gpu_profile() -> dict[str, Any]:
     """Auto-detect Colab GPU tier (H100/A100/L4/T4/CPU) and return tuned batch/grid settings."""
@@ -2037,11 +2049,12 @@ def build_colab_31_family_signals(
     min_sl_dist: float = 0.01,
     only_families: Sequence[str] | None = None,
     include_phase5_alphas: bool = True,
+    include_phase11_alphas: bool = False,
 ) -> tuple[np.ndarray, list[dict[str, Any]]]:
-    """Build strictly causal int8 signal matrix across ALL 37 strategy families + native lookback bank.
+    """Build strictly causal int8 signal matrix across ALL 37/43 strategy families + native lookback bank.
 
-    100% backwards-compatible with Colab v4 callers while automatically adding the 6 Phase 5
-    macro-crisis & short-balanced alphas (`include_phase5_alphas=True`).
+    100% backwards-compatible with Colab v4/v5/v6 callers; set `include_phase11_alphas=True`
+    (or call `build_colab_43_family_signals`) to append the 6 Phase 11 participant-behavior alphas.
     """
     if repo_dir is not None and str(repo_dir) not in sys.path:
         sys.path.insert(0, str(repo_dir))
@@ -2093,6 +2106,21 @@ def build_colab_31_family_signals(
         except Exception as exc:
             print(f"[WARN] Could not import phase5_alphas ({exc}); continuing with 31 families.")
 
+    # 3b. All 6 Phase 11 participant-behavior & microstructure causal alphas
+    if include_phase11_alphas:
+        try:
+            from xau_factory.features.phase11_participant_alphas import compute_phase11_alpha
+            for fam in COLAB_PHASE11_PARTICIPANT6_FAMILIES:
+                if allow is not None and fam not in allow:
+                    continue
+                for th in thresholds:
+                    th_f = round(float(th), 4)
+                    sig_p11, _, _ = compute_phase11_alpha(bars_data, fam, threshold=th_f)
+                    rows.append(np.ascontiguousarray(sig_p11, dtype=np.int8))
+                    specs.append({"family": fam, "threshold": th_f, "source": "phase11_alpha"})
+        except Exception as exc:
+            print(f"[WARN] Could not import phase11_participant_alphas ({exc}); continuing with 37 families.")
+
     # 4. Remaining 25 full xau_factory families (strictly causal FeatureBank)
     try:
         from xau_factory.genome.compiler import build_feature_bank, compute_entry_signal
@@ -2111,7 +2139,7 @@ def build_colab_31_family_signals(
                     rows.append(np.ascontiguousarray(sig_f, dtype=np.int8))
                     specs.append({"family": fam, "threshold": th_f, "source": "xau_factory"})
     except Exception as exc:
-        print(f"[WARN] Could not build xau_factory 25-family bank ({exc}); keeping native + phase3/5 alphas.")
+        print(f"[WARN] Could not build xau_factory 25-family bank ({exc}); keeping native + phase3/5/11 alphas.")
 
     if not rows:
         raise ValueError(f"build_colab_31_family_signals produced 0 rows (only_families={only_families})")
@@ -2127,7 +2155,7 @@ def build_colab_37_family_signals(
     min_sl_dist: float = 0.01,
     only_families: Sequence[str] | None = None,
 ) -> tuple[np.ndarray, list[dict[str, Any]]]:
-    """Explicit Colab v5 helper returning all 37 strategy families + native lookback bank."""
+    """Explicit Colab v5/v6 helper returning all 37 strategy families + native lookback bank."""
     return build_colab_31_family_signals(
         bars_data=bars_data,
         lookbacks=lookbacks,
@@ -2137,6 +2165,30 @@ def build_colab_37_family_signals(
         min_sl_dist=min_sl_dist,
         only_families=only_families,
         include_phase5_alphas=True,
+        include_phase11_alphas=False,
+    )
+
+
+def build_colab_43_family_signals(
+    bars_data: Any,
+    lookbacks: Sequence[int] = (10, 14, 20, 28, 40, 55, 80, 120, 160),
+    thresholds: Sequence[float] = (0.85, 1.0, 1.25),
+    include_zscore_mr: bool = True,
+    repo_dir: str | Path | None = None,
+    min_sl_dist: float = 0.01,
+    only_families: Sequence[str] | None = None,
+) -> tuple[np.ndarray, list[dict[str, Any]]]:
+    """Phase 11 Colab helper returning all 43 strategy families (37 + 6 participant-behavior alphas)."""
+    return build_colab_31_family_signals(
+        bars_data=bars_data,
+        lookbacks=lookbacks,
+        thresholds=thresholds,
+        include_zscore_mr=include_zscore_mr,
+        repo_dir=repo_dir,
+        min_sl_dist=min_sl_dist,
+        only_families=only_families,
+        include_phase5_alphas=True,
+        include_phase11_alphas=True,
     )
 
 
@@ -2346,6 +2398,8 @@ def _write_colab_live_summary(
     sweep_profile: str,
     min_sharpe_arg: float | None,
     elapsed_sec: float,
+    version: str = "v6",
+    n_signal_families: int = 37,
 ) -> Path:
     """Write lightweight `colab_live_summary.json` after every chunk for instant Drive monitoring."""
     sorted_hits = sorted(all_hits, key=lambda r: float(r.get("plateau_score", 0.0)), reverse=True)
@@ -2384,9 +2438,11 @@ def _write_colab_live_summary(
                 if len(top10_summary) >= 10:
                     break
 
+    n_trials_safe = max(int(total_evals), 2)
     payload = {
         "updated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "version": "v6",
+        "version": str(version),
+        "n_signal_families": int(n_signal_families),
         "gpu_tier": str(gpu_tier),
         "sweep_profile": sweep_profile,
         "round": int(current_round),
@@ -2395,6 +2451,8 @@ def _write_colab_live_summary(
         "total_evals": int(total_evals),
         "elapsed_sec": round(float(elapsed_sec), 2),
         "min_sharpe_mode": "asset_class_aware_v6" if min_sharpe_arg is None else float(min_sharpe_arg),
+        "dsr_lucky_max_sharpe_18y": round(float(expected_lucky_max_sharpe(n_trials_safe, 18.0)), 4),
+        "dsr_lucky_max_sharpe_5y": round(float(expected_lucky_max_sharpe(n_trials_safe, 5.0)), 4),
         "class_counts": class_counts,
         "top10_summary": top10_summary,
         "top_by_class": top_by_class,
@@ -2422,15 +2480,17 @@ def run_autonomous_self_training_gpu_loop(
     disc_end_utc: str = DEFAULT_DISCOVERY_END_UTC,
     top_refine_targets: int = 12,
     gpu_profile: dict[str, Any] | None = None,
+    include_phase11_alphas: bool = False,
 ) -> dict[str, Any]:
     """Autonomous 3-round Discovery self-training GPU sweep + class-balanced refinement + live monitor.
 
-    Backwards-compatible with Colab v4/v5 callers (`min_sharpe=<float>` honored verbatim;
-    `gpu_plateau_checkpoints_v4.sqlite` schema unchanged). When `min_sharpe=None`, applies
-    `default_min_sharpe_for_symbol(sym)` per asset class (FX/Metals 0.45, Index/Energy 0.60,
-    Crypto 0.85).
+    Backwards-compatible with Colab v4/v5/v6 callers (`min_sharpe=<float>` honored verbatim;
+    `gpu_plateau_checkpoints_v4.sqlite` schema unchanged). When `include_phase11_alphas=True`,
+    activates Colab v7 43-family sweeps (adds the 6 Phase 11 participant-behavior alphas).
+    When `min_sharpe=None`, applies `default_min_sharpe_for_symbol(sym)` per asset class
+    (FX/Metals 0.45, Index/Energy 0.60, Crypto 0.85).
 
-    Round 1: Broad 37-family sweep across `targets` using GPU-auto-tuned SL/TP plateau grid.
+    Round 1: Broad 37/43-family sweep across `targets` using GPU-auto-tuned SL/TP plateau grid.
     Round 2: Class-balanced dense lookback/threshold/SL/TP refinement around Round 1 winners.
     Round 3+: Micro-refinement (`0.05`-step ATR/pct SL neighborhood + denser TP/BE/Trail exits)
               around top class-balanced Round 2 winners (strictly Discovery <= 2021-12-31 UTC).
@@ -2447,6 +2507,10 @@ def run_autonomous_self_training_gpu_loop(
     live_summary_path = dcache / "colab_live_summary.json"
     targets = build_sweep_targets(root, profile=sweep_profile)
 
+    sig_builder = build_colab_43_family_signals if include_phase11_alphas else build_colab_37_family_signals
+    ver_tag = "v7" if include_phase11_alphas else "v6"
+    n_fams_label = 43 if include_phase11_alphas else 37
+
     n_sl_a = int(prof["n_sl_atr"])
     n_sl_p = int(prof["n_sl_pct"])
     n_tp = int(prof["n_tp"])
@@ -2456,7 +2520,7 @@ def run_autonomous_self_training_gpu_loop(
     ms_desc = "asset-class-aware (FX/Metals=0.45, Idx/Energy=0.60, Crypto=0.85)" if min_sharpe is None else f"{float(min_sharpe):.2f}"
 
     print(
-        f"=== PROJECT XAU v6 AUTONOMOUS SELF-TRAINING LOOP | GPU={tier} ({prof['gpu_name']}, "
+        f"=== PROJECT XAU {ver_tag} ({n_fams_label} FAMILIES) AUTONOMOUS SELF-TRAINING LOOP | GPU={tier} ({prof['gpu_name']}, "
         f"{prof['vram_gb']}GB) | profile={sweep_profile} | rounds={rounds} | targets={len(targets)} ==="
     )
     print(f"    Batch={chunk_cfg:,} | SL={n_sl_a}+{n_sl_p} | TP={n_tp} (partial={inc_ptp}) | min_sharpe={ms_desc} | Discovery <= {disc_end_utc}")
@@ -2470,9 +2534,10 @@ def run_autonomous_self_training_gpu_loop(
         # Preserve exact v4/v5 tag format when caller passes an explicit float min_sharpe
         if min_sharpe is not None:
             return f"v4r{rnd}_{sym}_{tf}_{detail}"
-        return f"v6r{rnd}_{sym}_{tf}_{detail}_ms{int(round(eff_ms * 100))}"
+        prefix = "v7" if include_phase11_alphas else "v6"
+        return f"{prefix}r{rnd}_{sym}_{tf}_{detail}_ms{int(round(eff_ms * 100))}"
 
-    # Round 1: Broad 37-family sweep
+    # Round 1: Broad 37/43-family sweep
     exits_r1 = build_gpu_massive_exit_grid(n_tp=n_tp, include_partial_tp=inc_ptp)
     r1_evals = 0
     r1_hits: list[dict[str, Any]] = []
@@ -2482,7 +2547,7 @@ def run_autonomous_self_training_gpu_loop(
         eff_ms = default_min_sharpe_for_symbol(sym) if min_sharpe is None else float(min_sharpe)
         bdict, bdata = resample_parquet_discovery(pq_path, tf, disc_end_utc=disc_end_utc)
         min_sl = float(GPU_ASSET_COSTS[sym]["min_sl"])
-        sig_mat, sig_specs = build_colab_37_family_signals(
+        sig_mat, sig_specs = sig_builder(
             bdata, lookbacks=lookbacks, thresholds=(1.0,), include_zscore_mr=True,
             repo_dir=root, min_sl_dist=min_sl,
         )
@@ -2506,11 +2571,12 @@ def run_autonomous_self_training_gpu_loop(
             completed_chunks=completed_chunks, total_evals=total_evals, all_hits=all_hits,
             sweep_profile=sweep_profile, min_sharpe_arg=min_sharpe,
             elapsed_sec=time.perf_counter() - t_start,
+            version=ver_tag, n_signal_families=n_fams_label,
         )
         status_s = "CACHED" if res.get("skipped_cached") else f"{res['evals_per_sec']:,.0f} bt/s"
         print(f"  [R1 {sym:7s} {tf:3s}] ms={eff_ms:.2f} | {ev:,} bt ({status_s}) | plateaus={len(res['top50'])}")
 
-    round_logs.append({"round": 1, "kind": "broad_37_family", "evals": r1_evals, "hits_kept": len(r1_hits)})
+    round_logs.append({"round": 1, "kind": f"broad_{n_fams_label}_family", "evals": r1_evals, "hits_kept": len(r1_hits)})
 
     # Round 2+: Class-balanced neighborhood refinement (R2) and 0.05-step micro-refinement (R3+)
     prev_hits = sorted(r1_hits, key=lambda x: float(x.get("plateau_score", 0.0)), reverse=True)
@@ -2546,7 +2612,7 @@ def run_autonomous_self_training_gpu_loop(
                 bdict, bdata = resample_parquet_discovery(pq_path, tf, disc_end_utc=disc_end_utc)
                 min_sl = float(GPU_ASSET_COSTS[sym]["min_sl"])
                 win_fams = fam_by_stf[(sym, tf)]
-                sig_mat, sig_specs = build_colab_37_family_signals(
+                sig_mat, sig_specs = sig_builder(
                     bdata, lookbacks=dense_lbs, thresholds=dense_ths, include_zscore_mr=True,
                     repo_dir=root, min_sl_dist=min_sl, only_families=win_fams,
                 )
@@ -2573,6 +2639,7 @@ def run_autonomous_self_training_gpu_loop(
                     completed_chunks=completed_chunks, total_evals=total_evals, all_hits=all_hits,
                     sweep_profile=sweep_profile, min_sharpe_arg=min_sharpe,
                     elapsed_sec=time.perf_counter() - t_start,
+                    version=ver_tag, n_signal_families=n_fams_label,
                 )
                 print(f"  [R{rnd} REFINE {sym:7s} {tf:3s}] ms={eff_ms:.2f} | fams={win_fams} | {ev:,} bt | plateaus={len(res['top50'])}")
             round_logs.append({"round": rnd, "kind": "neighborhood_refine", "evals": rnd_evals, "targets_refined": len(ranked_stfs), "hits_kept": len(rnd_hits)})
@@ -2621,7 +2688,7 @@ def run_autonomous_self_training_gpu_loop(
                 else:
                     micro_ths = (0.90, 1.00, 1.10)
 
-                sig_mat, sig_specs = build_colab_37_family_signals(
+                sig_mat, sig_specs = sig_builder(
                     bdata, lookbacks=micro_lbs, thresholds=micro_ths, include_zscore_mr=True,
                     repo_dir=root, min_sl_dist=min_sl, only_families=win_fams,
                 )
@@ -2655,6 +2722,7 @@ def run_autonomous_self_training_gpu_loop(
                     completed_chunks=completed_chunks, total_evals=total_evals, all_hits=all_hits,
                     sweep_profile=sweep_profile, min_sharpe_arg=min_sharpe,
                     elapsed_sec=time.perf_counter() - t_start,
+                    version=ver_tag, n_signal_families=n_fams_label,
                 )
                 print(
                     f"  [R{rnd} MICRO-0.05 {sym:7s} {tf:3s}] ms={eff_ms:.2f} | fams={win_fams} | "
@@ -2683,10 +2751,10 @@ def run_autonomous_self_training_gpu_loop(
     # Emit Self-Learning Journal Markdown to Google Drive
     journal_path = dcache / "colab_self_learning_journal.md"
     j_lines = [
-        "# PROJECT XAU v6 — Colab Autonomous Self-Training Journal",
+        f"# PROJECT XAU {ver_tag} ({n_fams_label} Families) — Colab Autonomous Self-Training Journal",
         "",
         f"- **GPU Profile**: `{tier}` (`{prof['gpu_name']}`, `{prof['vram_gb']} GB VRAM`)",
-        f"- **Profile**: `{sweep_profile}` | **Min Sharpe Mode**: `{ms_desc}` | **Discovery Cutoff**: `{disc_end_utc} UTC` (2022–2026 UNTOUCHED)",
+        f"- **Profile**: `{sweep_profile}` | **Families**: `{n_fams_label}` | **Min Sharpe Mode**: `{ms_desc}` | **Discovery Cutoff**: `{disc_end_utc} UTC` (2022–2026 UNTOUCHED)",
         f"- **Total GPU Evaluations**: `{total_evals:,}` across `{completed_chunks}` chunks in `{time.perf_counter() - t_start:.1f}s`",
         f"- **Live Summary JSON**: `{live_summary_path.name}`",
         f"- **DSR Lucky-Max Null Sharpe (18y)**: `{expected_lucky_max_sharpe(max(total_evals, 2), 18.0):.3f}`",
@@ -2933,6 +3001,20 @@ def run_cpu_self_test(repo_dir: str | Path | None = None) -> dict[str, Any]:
         assert ls_data["version"] == "v6" and ls_data["completed_chunks"] == 2 and ls_data["total_evals"] == 123_456
         assert len(ls_data["top10_summary"]) == 10 and "updated_utc" in ls_data
 
+    # 9. Check Phase 11 43-family signal bank & participant alpha reconstruction parity
+    sig43, specs43 = build_colab_43_family_signals(
+        bars, lookbacks=(20,), thresholds=(1.0,), include_zscore_mr=True,
+        repo_dir=root, min_sl_dist=0.10,
+    )
+    fams43 = {sp["family"] for sp in specs43}
+    assert len(fams43) >= 43, f"Expected >= 43 distinct families, got {len(fams43)}: {sorted(fams43)}"
+    p11_idx = next(i for i, sp in enumerate(specs43) if sp.get("source") == "phase11_alpha")
+    rec_sig11, _ = reconstruct_signal_and_sl(
+        bars.high, bars.low, bars.close, atr32, specs43[p11_idx],
+        {"type": "atr_mult", "value": 1.5}, min_sl=0.10, bars_data=bars, repo_dir=root,
+    )
+    assert np.array_equal(rec_sig11, sig43[p11_idx]), "phase11_alpha reconstruction mismatch!"
+
     summary = {
         "status": "PASS",
         "version": "v6",
@@ -2940,6 +3022,7 @@ def run_cpu_self_test(repo_dir: str | Path | None = None) -> dict[str, Any]:
         "n_timeframes": len(ALL_25_TIMEFRAMES),
         "n_assets": len(GPU_ASSET_COSTS),
         "n_signal_families_37": len(fams37),
+        "n_signal_families_43": len(fams43),
         "exit_grid_size": len(exits["tp_r"]),
         "micro_exit_grid_size": len(micro_exits["tp_r"]),
         "min_sharpe_defaults": {

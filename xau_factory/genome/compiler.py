@@ -41,8 +41,14 @@ from xau_factory.features.math_features import (
     rolling_zscore,
     wasserstein_1d_rolling,
 )
+from xau_factory.adaptive.probabilistic_regimes import causal_garch11_filter
 from xau_factory.features.phase3_alphas import PHASE3_ALPHA_REGISTRY, compute_phase3_alpha
 from xau_factory.features.phase5_alphas import PHASE5_ALPHA_REGISTRY, compute_phase5_alpha
+from xau_factory.features.phase11_participant_alphas import (
+    PHASE11_ALPHA_REGISTRY,
+    compute_participant_behavior_features,
+    compute_phase11_alpha,
+)
 from xau_factory.features.tech_features import (
     adx_dmi,
     bollinger_bands,
@@ -240,6 +246,12 @@ def build_feature_bank(
         "htf_trend_z": np.nan_to_num(default_htf_trend),
         "dxy_chg": np.nan_to_num(np.r_[0.0, np.diff(np.nan_to_num(dxy, nan=100.0))]),
     }
+
+    pb = compute_participant_behavior_features(bars)
+    for pb_k, pb_v in pb.items():
+        feats[pb_k] = np.nan_to_num(pb_v, nan=0.0, posinf=0.0, neginf=0.0)
+    garch_out = causal_garch11_filter(lr1, train_end_idx=hmm_train_end_idx)
+    feats["garch_vol_z"] = np.nan_to_num(garch_out["vol_of_vol_z"], nan=0.0, posinf=0.0, neginf=0.0)
 
     raw: dict[str, np.ndarray] = {
         "ema8": ema8, "ema12": ema12, "ema20": ema20, "ema50": ema50, "ema100": ema100, "ema200": ema200,
@@ -471,6 +483,11 @@ def compute_entry_signal(
         sig = sig_a
         ex_l = ex_lb.astype(np.int8)
         ex_s = ex_sb.astype(np.int8)
+    elif family in PHASE11_ALPHA_REGISTRY:
+        sig_a, ex_lb, ex_sb = compute_phase11_alpha(bank.bars, family, threshold=threshold)
+        sig = sig_a
+        ex_l = ex_lb.astype(np.int8)
+        ex_s = ex_sb.astype(np.int8)
     elif family == "symbolic_gp" and expr_dict is not None:
         node = ExprNode.from_dict(expr_dict)
         val = eval_expr(node, f, n)
@@ -573,6 +590,12 @@ def compile_genome(
             dir_short_mask &= (dc >= -0.25)
         elif kind == "low_jump":
             ok = f["jump_ratio"] < float(cf.get("val", 0.40))
+            dir_long_mask &= ok; dir_short_mask &= ok
+        elif kind == "low_algo_crowding":
+            ok = np.abs(f["algo_crowding_sync"]) <= float(cf.get("val", 0.70))
+            dir_long_mask &= ok; dir_short_mask &= ok
+        elif kind == "high_flow_toxicity":
+            ok = f["vpin_toxicity_z"] >= float(cf.get("val", 0.50))
             dir_long_mask &= ok; dir_short_mask &= ok
 
     if not allow_l:

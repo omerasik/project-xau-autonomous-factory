@@ -1,0 +1,1125 @@
+{
+  "generated_utc": "2026-12-29T22:58:11Z",
+  "mode": "PAPER_ONLY",
+  "autonomous_live_mutation_allowed": false,
+  "macro_source": {
+    "path": "data/sealed/fred_macro_causal.parquet",
+    "rows": 5802,
+    "min_obs": "2004-01-03",
+    "max_obs": "2026-12-30"
+  },
+  "cumulative_trials_total": 4404513741,
+  "part_a_virgin_discovery": {
+    "campaign_id": "project_xau_phase12_participant_virgin",
+    "symbols_swept": [
+      "BTCUSDT",
+      "ETHUSDT",
+      "XAUUSD"
+    ],
+    "timeframes": [
+      "30m",
+      "1H",
+      "2H",
+      "4H",
+      "6H",
+      "8H",
+      "12H",
+      "1D"
+    ],
+    "thresholds": [
+      0.65,
+      0.85,
+      1.0,
+      1.25
+    ],
+    "families": [
+      "forced_liquidation_cascade_reversal",
+      "dealer_gamma_pin_exhaustion",
+      "crowded_algo_herding_contrarian",
+      "flow_toxicity_vpin_absorption",
+      "session_fix_rebalance_flow",
+      "funding_carry_squeeze_asymmetry"
+    ],
+    "stage_counts": {
+      "total_evals": 547000,
+      "plateau_candidates": 87,
+      "cost_15x_20x_passed": 86,
+      "exact_parity_passed": 86,
+      "dml_and_corr_passed": 86,
+      "exported_survivors": 12
+    },
+    "per_symbol_summary": {
+      "BTCUSDT": {
+        "evals": 181000,
+        "plateau_candidates": 30,
+        "cost_15x_20x_passed": 29,
+        "exact_parity_passed": 29,
+        "dml_and_corr_passed": 29,
+        "elapsed_sec": 57.25
+      },
+      "ETHUSDT": {
+        "evals": 182000,
+        "plateau_candidates": 38,
+        "cost_15x_20x_passed": 38,
+        "exact_parity_passed": 38,
+        "dml_and_corr_passed": 38,
+        "elapsed_sec": 33.51
+      },
+      "XAUUSD": {
+        "evals": 184000,
+        "plateau_candidates": 19,
+        "cost_15x_20x_passed": 19,
+        "exact_parity_passed": 19,
+        "dml_and_corr_passed": 19,
+        "elapsed_sec": 67.06
+      }
+    },
+    "survivors": [
+      {
+        "sleeve_id": "ETHUSDT_8H_flow_toxicity_vpin_a46126d5",
+        "symbol": "ETHUSDT",
+        "asset_class": "Crypto",
+        "timeframe": "8H",
+        "family": "flow_toxicity_vpin_absorption",
+        "threshold": 1.0,
+        "sl_model": "atr",
+        "sl_param": 1.5,
+        "exit_preset": "fixed_10.0R",
+        "plateau_score": 47.552488,
+        "plateau_pos_frac": 1.0,
+        "disc_sharpe_ann_est": 18.0544,
+        "disc_net_r_1x": 61.1235,
+        "disc_net_r_15x": 57.5714,
+        "disc_net_r_20x": 54.12,
+        "parity_diff_r": 0.0,
+        "disc_max_corr_vs_p8": 0.1782,
+        "dml_top_abs_t": 4.383,
+        "dml_any_sig_t15": true,
+        "full_net_r": 63.519,
+        "full_n_trades": 93,
+        "splits": {
+          "discovery": {
+            "n_trades": 53,
+            "net_r": 61.271,
+            "win_rate": 0.2075,
+            "avg_r": 1.1561,
+            "profit_factor": 2.43
+          },
+          "virgin_val_2022_2023": {
+            "n_trades": 9,
+            "net_r": -10.131,
+            "win_rate": 0.0,
+            "avg_r": -1.1256,
+            "profit_factor": 0.0
+          },
+          "virgin_holdout_2024_2026": {
+            "n_trades": 31,
+            "net_r": 12.379,
+            "win_rate": 0.1613,
+            "avg_r": 0.3993,
+            "profit_factor": 1.445
+          }
+        }
+      },
+      {
+        "sleeve_id": "ETHUSDT_12H_dealer_gamma_pin_e_0b8bf3b7",
+        "symbol": "ETHUSDT",
+        "asset_class": "Crypto",
+        "timeframe": "12H",
+        "family": "dealer_gamma_pin_exhaustion",
+        "threshold": 0.65,
+        "sl_model": "atr",
+        "sl_param": 3.0,
+        "exit_preset": "time_16_tp4.0R",
+        "plateau_score": 42.19705,
+        "plateau_pos_frac": 1.0,
+        "disc_sharpe_ann_est": 19.0689,
+        "disc_net_r_1x": 25.4511,
+        "disc_net_r_15x": 23.5927,
+        "disc_net_r_20x": 21.7604,
+        "parity_diff_r": 7.105427357601002e-15,
+        "disc_max_corr_vs_p8": 0.1076,
+        "dml_top_abs_t": 1.934,
+        "dml_any_sig_t15": false,
+        "full_net_r": 41.858,
+        "full_n_trades": 374,
+        "splits": {
+          "discovery": {
+            "n_trades": 161,
+            "net_r": 25.451,
+            "win_rate": 0.5404,
+            "avg_r": 0.1581,
+            "profit_factor": 1.511
+          },
+          "virgin_val_2022_2023": {
+            "n_trades": 86,
+            "net_r": 4.811,
+            "win_rate": 0.4884,
+            "avg_r": 0.0559,
+            "profit_factor": 1.166
+          },
+          "virgin_holdout_2024_2026": {
+            "n_trades": 127,
+            "net_r": 11.596,
+            "win_rate": 0.5197,
+            "avg_r": 0.0913,
+            "profit_factor": 1.315
+          }
+        }
+      },
+      {
+        "sleeve_id": "BTCUSDT_6H_flow_toxicity_vpin_443fbeca",
+        "symbol": "BTCUSDT",
+        "asset_class": "Crypto",
+        "timeframe": "6H",
+        "family": "flow_toxicity_vpin_absorption",
+        "threshold": 0.85,
+        "sl_model": "atr",
+        "sl_param": 1.25,
+        "exit_preset": "time_16_tp4.0R",
+        "plateau_score": 37.175112,
+        "plateau_pos_frac": 1.0,
+        "disc_sharpe_ann_est": 11.8703,
+        "disc_net_r_1x": 67.8583,
+        "disc_net_r_15x": 54.7345,
+        "disc_net_r_20x": 42.4458,
+        "parity_diff_r": 4.263256414560601e-14,
+        "disc_max_corr_vs_p8": 0.2643,
+        "dml_top_abs_t": 4.234,
+        "dml_any_sig_t15": true,
+        "full_net_r": 94.332,
+        "full_n_trades": 721,
+        "splits": {
+          "discovery": {
+            "n_trades": 316,
+            "net_r": 64.169,
+            "win_rate": 0.3861,
+            "avg_r": 0.2031,
+            "profit_factor": 1.345
+          },
+          "virgin_val_2022_2023": {
+            "n_trades": 160,
+            "net_r": 17.213,
+            "win_rate": 0.375,
+            "avg_r": 0.1076,
+            "profit_factor": 1.182
+          },
+          "virgin_holdout_2024_2026": {
+            "n_trades": 245,
+            "net_r": 12.95,
+            "win_rate": 0.3469,
+            "avg_r": 0.0529,
+            "profit_factor": 1.085
+          }
+        }
+      },
+      {
+        "sleeve_id": "BTCUSDT_2H_dealer_gamma_pin_e_987af0c5",
+        "symbol": "BTCUSDT",
+        "asset_class": "Crypto",
+        "timeframe": "2H",
+        "family": "dealer_gamma_pin_exhaustion",
+        "threshold": 0.85,
+        "sl_model": "atr",
+        "sl_param": 1.25,
+        "exit_preset": "trail_3.5_s0.0",
+        "plateau_score": 35.892351,
+        "plateau_pos_frac": 1.0,
+        "disc_sharpe_ann_est": 8.515,
+        "disc_net_r_1x": 131.9517,
+        "disc_net_r_15x": 83.7227,
+        "disc_net_r_20x": 40.5986,
+        "parity_diff_r": 5.684341886080802e-14,
+        "disc_max_corr_vs_p8": 0.2926,
+        "dml_top_abs_t": 3.62,
+        "dml_any_sig_t15": true,
+        "full_net_r": 109.395,
+        "full_n_trades": 1826,
+        "splits": {
+          "discovery": {
+            "n_trades": 743,
+            "net_r": 131.15,
+            "win_rate": 0.2948,
+            "avg_r": 0.1765,
+            "profit_factor": 1.275
+          },
+          "virgin_val_2022_2023": {
+            "n_trades": 432,
+            "net_r": 17.312,
+            "win_rate": 0.2662,
+            "avg_r": 0.0401,
+            "profit_factor": 1.061
+          },
+          "virgin_holdout_2024_2026": {
+            "n_trades": 651,
+            "net_r": -39.067,
+            "win_rate": 0.2504,
+            "avg_r": -0.06,
+            "profit_factor": 0.91
+          }
+        }
+      },
+      {
+        "sleeve_id": "ETHUSDT_2H_flow_toxicity_vpin_a2ff0d1f",
+        "symbol": "ETHUSDT",
+        "asset_class": "Crypto",
+        "timeframe": "2H",
+        "family": "flow_toxicity_vpin_absorption",
+        "threshold": 1.25,
+        "sl_model": "atr",
+        "sl_param": 1.0,
+        "exit_preset": "fixed_7.0R",
+        "plateau_score": 29.573538,
+        "plateau_pos_frac": 1.0,
+        "disc_sharpe_ann_est": 6.2071,
+        "disc_net_r_1x": 169.2121,
+        "disc_net_r_15x": 137.3361,
+        "disc_net_r_20x": 108.3714,
+        "parity_diff_r": 5.684341886080802e-14,
+        "disc_max_corr_vs_p8": 0.0969,
+        "dml_top_abs_t": 4.959,
+        "dml_any_sig_t15": true,
+        "full_net_r": 124.623,
+        "full_n_trades": 1110,
+        "splits": {
+          "discovery": {
+            "n_trades": 503,
+            "net_r": 166.713,
+            "win_rate": 0.1849,
+            "avg_r": 0.3314,
+            "profit_factor": 1.403
+          },
+          "virgin_val_2022_2023": {
+            "n_trades": 245,
+            "net_r": -28.022,
+            "win_rate": 0.1306,
+            "avg_r": -0.1144,
+            "profit_factor": 0.87
+          },
+          "virgin_holdout_2024_2026": {
+            "n_trades": 362,
+            "net_r": -14.068,
+            "win_rate": 0.1409,
+            "avg_r": -0.0389,
+            "profit_factor": 0.955
+          }
+        }
+      },
+      {
+        "sleeve_id": "BTCUSDT_8H_dealer_gamma_pin_e_bf2f0f20",
+        "symbol": "BTCUSDT",
+        "asset_class": "Crypto",
+        "timeframe": "8H",
+        "family": "dealer_gamma_pin_exhaustion",
+        "threshold": 0.65,
+        "sl_model": "atr",
+        "sl_param": 0.75,
+        "exit_preset": "trail_3.5_s0.5",
+        "plateau_score": 21.422289,
+        "plateau_pos_frac": 1.0,
+        "disc_sharpe_ann_est": 3.5741,
+        "disc_net_r_1x": 156.5258,
+        "disc_net_r_15x": 130.7454,
+        "disc_net_r_20x": 107.5669,
+        "parity_diff_r": 2.842170943040401e-14,
+        "disc_max_corr_vs_p8": 0.3158,
+        "dml_top_abs_t": 3.566,
+        "dml_any_sig_t15": true,
+        "full_net_r": 258.241,
+        "full_n_trades": 680,
+        "splits": {
+          "discovery": {
+            "n_trades": 294,
+            "net_r": 157.525,
+            "win_rate": 0.2279,
+            "avg_r": 0.5358,
+            "profit_factor": 1.71
+          },
+          "virgin_val_2022_2023": {
+            "n_trades": 147,
+            "net_r": 87.612,
+            "win_rate": 0.2245,
+            "avg_r": 0.596,
+            "profit_factor": 1.786
+          },
+          "virgin_holdout_2024_2026": {
+            "n_trades": 239,
+            "net_r": 13.103,
+            "win_rate": 0.1674,
+            "avg_r": 0.0548,
+            "profit_factor": 1.067
+          }
+        }
+      },
+      {
+        "sleeve_id": "BTCUSDT_4H_flow_toxicity_vpin_fcef5464",
+        "symbol": "BTCUSDT",
+        "asset_class": "Crypto",
+        "timeframe": "4H",
+        "family": "flow_toxicity_vpin_absorption",
+        "threshold": 1.0,
+        "sl_model": "atr",
+        "sl_param": 2.0,
+        "exit_preset": "time_72_tp6.0R",
+        "plateau_score": 20.356166,
+        "plateau_pos_frac": 1.0,
+        "disc_sharpe_ann_est": 4.5544,
+        "disc_net_r_1x": 94.9334,
+        "disc_net_r_15x": 85.6294,
+        "disc_net_r_20x": 76.7927,
+        "parity_diff_r": 2.842170943040401e-14,
+        "disc_max_corr_vs_p8": 0.2789,
+        "dml_top_abs_t": 4.023,
+        "dml_any_sig_t15": true,
+        "full_net_r": 109.626,
+        "full_n_trades": 466,
+        "splits": {
+          "discovery": {
+            "n_trades": 209,
+            "net_r": 94.933,
+            "win_rate": 0.3589,
+            "avg_r": 0.4542,
+            "profit_factor": 1.708
+          },
+          "virgin_val_2022_2023": {
+            "n_trades": 98,
+            "net_r": 9.103,
+            "win_rate": 0.2959,
+            "avg_r": 0.0929,
+            "profit_factor": 1.131
+          },
+          "virgin_holdout_2024_2026": {
+            "n_trades": 159,
+            "net_r": 5.59,
+            "win_rate": 0.2704,
+            "avg_r": 0.0352,
+            "profit_factor": 1.048
+          }
+        }
+      },
+      {
+        "sleeve_id": "ETHUSDT_30m_flow_toxicity_vpin_cd54222d",
+        "symbol": "ETHUSDT",
+        "asset_class": "Crypto",
+        "timeframe": "30m",
+        "family": "flow_toxicity_vpin_absorption",
+        "threshold": 1.0,
+        "sl_model": "atr",
+        "sl_param": 2.5,
+        "exit_preset": "fixed_4.0R",
+        "plateau_score": 19.132173,
+        "plateau_pos_frac": 1.0,
+        "disc_sharpe_ann_est": 3.2619,
+        "disc_net_r_1x": 166.6565,
+        "disc_net_r_15x": 134.5682,
+        "disc_net_r_20x": 104.7676,
+        "parity_diff_r": 1.9895196601282805e-13,
+        "disc_max_corr_vs_p8": 0.1288,
+        "dml_top_abs_t": 2.309,
+        "dml_any_sig_t15": true,
+        "full_net_r": 169.054,
+        "full_n_trades": 1619,
+        "splits": {
+          "discovery": {
+            "n_trades": 721,
+            "net_r": 167.447,
+            "win_rate": 0.2649,
+            "avg_r": 0.2322,
+            "profit_factor": 1.313
+          },
+          "virgin_val_2022_2023": {
+            "n_trades": 331,
+            "net_r": -38.306,
+            "win_rate": 0.1994,
+            "avg_r": -0.1157,
+            "profit_factor": 0.857
+          },
+          "virgin_holdout_2024_2026": {
+            "n_trades": 567,
+            "net_r": 39.913,
+            "win_rate": 0.2416,
+            "avg_r": 0.0704,
+            "profit_factor": 1.092
+          }
+        }
+      },
+      {
+        "sleeve_id": "BTCUSDT_8H_flow_toxicity_vpin_f66b207d",
+        "symbol": "BTCUSDT",
+        "asset_class": "Crypto",
+        "timeframe": "8H",
+        "family": "flow_toxicity_vpin_absorption",
+        "threshold": 1.25,
+        "sl_model": "atr",
+        "sl_param": 2.75,
+        "exit_preset": "time_48_tp5.0R",
+        "plateau_score": 18.801424,
+        "plateau_pos_frac": 1.0,
+        "disc_sharpe_ann_est": 5.5521,
+        "disc_net_r_1x": 42.7428,
+        "disc_net_r_15x": 39.5958,
+        "disc_net_r_20x": 36.53,
+        "parity_diff_r": 7.105427357601002e-15,
+        "disc_max_corr_vs_p8": 0.2254,
+        "dml_top_abs_t": 3.566,
+        "dml_any_sig_t15": true,
+        "full_net_r": 68.191,
+        "full_n_trades": 215,
+        "splits": {
+          "discovery": {
+            "n_trades": 97,
+            "net_r": 43.281,
+            "win_rate": 0.4845,
+            "avg_r": 0.4462,
+            "profit_factor": 1.941
+          },
+          "virgin_val_2022_2023": {
+            "n_trades": 49,
+            "net_r": 17.541,
+            "win_rate": 0.4286,
+            "avg_r": 0.358,
+            "profit_factor": 1.678
+          },
+          "virgin_holdout_2024_2026": {
+            "n_trades": 69,
+            "net_r": 7.369,
+            "win_rate": 0.4058,
+            "avg_r": 0.1068,
+            "profit_factor": 1.206
+          }
+        }
+      },
+      {
+        "sleeve_id": "ETHUSDT_6H_flow_toxicity_vpin_fc65beaa",
+        "symbol": "ETHUSDT",
+        "asset_class": "Crypto",
+        "timeframe": "6H",
+        "family": "flow_toxicity_vpin_absorption",
+        "threshold": 1.25,
+        "sl_model": "atr",
+        "sl_param": 2.0,
+        "exit_preset": "trail_4.0_s0.5",
+        "plateau_score": 17.424192,
+        "plateau_pos_frac": 1.0,
+        "disc_sharpe_ann_est": 2.6921,
+        "disc_net_r_1x": 82.6945,
+        "disc_net_r_15x": 77.922,
+        "disc_net_r_20x": 73.3102,
+        "parity_diff_r": 0.0,
+        "disc_max_corr_vs_p8": 0.2838,
+        "dml_top_abs_t": 3.783,
+        "dml_any_sig_t15": true,
+        "full_net_r": 105.871,
+        "full_n_trades": 301,
+        "splits": {
+          "discovery": {
+            "n_trades": 119,
+            "net_r": 82.695,
+            "win_rate": 0.479,
+            "avg_r": 0.6949,
+            "profit_factor": 2.566
+          },
+          "virgin_val_2022_2023": {
+            "n_trades": 66,
+            "net_r": 15.419,
+            "win_rate": 0.3333,
+            "avg_r": 0.2336,
+            "profit_factor": 1.412
+          },
+          "virgin_holdout_2024_2026": {
+            "n_trades": 116,
+            "net_r": 7.757,
+            "win_rate": 0.2931,
+            "avg_r": 0.0669,
+            "profit_factor": 1.118
+          }
+        }
+      },
+      {
+        "sleeve_id": "ETHUSDT_12H_session_fix_rebala_3e59cbff",
+        "symbol": "ETHUSDT",
+        "asset_class": "Crypto",
+        "timeframe": "12H",
+        "family": "session_fix_rebalance_flow",
+        "threshold": 0.65,
+        "sl_model": "atr",
+        "sl_param": 0.75,
+        "exit_preset": "trail_1.75_s0.0",
+        "plateau_score": 14.645383,
+        "plateau_pos_frac": 1.0,
+        "disc_sharpe_ann_est": 3.1065,
+        "disc_net_r_1x": 67.7419,
+        "disc_net_r_15x": 60.1717,
+        "disc_net_r_20x": 52.9914,
+        "parity_diff_r": 2.842170943040401e-14,
+        "disc_max_corr_vs_p8": 0.1279,
+        "dml_top_abs_t": 1.934,
+        "dml_any_sig_t15": false,
+        "full_net_r": -27.386,
+        "full_n_trades": 439,
+        "splits": {
+          "discovery": {
+            "n_trades": 190,
+            "net_r": 67.742,
+            "win_rate": 0.3474,
+            "avg_r": 0.3565,
+            "profit_factor": 1.618
+          },
+          "virgin_val_2022_2023": {
+            "n_trades": 89,
+            "net_r": -27.147,
+            "win_rate": 0.2584,
+            "avg_r": -0.305,
+            "profit_factor": 0.533
+          },
+          "virgin_holdout_2024_2026": {
+            "n_trades": 160,
+            "net_r": -67.981,
+            "win_rate": 0.2062,
+            "avg_r": -0.4249,
+            "profit_factor": 0.397
+          }
+        }
+      },
+      {
+        "sleeve_id": "ETHUSDT_8H_dealer_gamma_pin_e_41ad323d",
+        "symbol": "ETHUSDT",
+        "asset_class": "Crypto",
+        "timeframe": "8H",
+        "family": "dealer_gamma_pin_exhaustion",
+        "threshold": 0.65,
+        "sl_model": "atr",
+        "sl_param": 2.5,
+        "exit_preset": "trail_3.0_s0.5",
+        "plateau_score": 14.291344,
+        "plateau_pos_frac": 1.0,
+        "disc_sharpe_ann_est": 4.9664,
+        "disc_net_r_1x": 38.4323,
+        "disc_net_r_15x": 34.9712,
+        "disc_net_r_20x": 31.5879,
+        "parity_diff_r": 2.1316282072803006e-14,
+        "disc_max_corr_vs_p8": 0.2078,
+        "dml_top_abs_t": 4.383,
+        "dml_any_sig_t15": true,
+        "full_net_r": 55.51,
+        "full_n_trades": 419,
+        "splits": {
+          "discovery": {
+            "n_trades": 179,
+            "net_r": 38.144,
+            "win_rate": 0.4134,
+            "avg_r": 0.2131,
+            "profit_factor": 1.518
+          },
+          "virgin_val_2022_2023": {
+            "n_trades": 95,
+            "net_r": 9.219,
+            "win_rate": 0.4,
+            "avg_r": 0.097,
+            "profit_factor": 1.23
+          },
+          "virgin_holdout_2024_2026": {
+            "n_trades": 145,
+            "net_r": 8.147,
+            "win_rate": 0.3862,
+            "avg_r": 0.0562,
+            "profit_factor": 1.125
+          }
+        }
+      }
+    ],
+    "exported_sleeve_ids": [
+      "ETHUSDT_8H_flow_toxicity_vpin_a46126d5",
+      "ETHUSDT_12H_dealer_gamma_pin_e_0b8bf3b7",
+      "BTCUSDT_6H_flow_toxicity_vpin_443fbeca",
+      "BTCUSDT_2H_dealer_gamma_pin_e_987af0c5",
+      "ETHUSDT_2H_flow_toxicity_vpin_a2ff0d1f",
+      "BTCUSDT_8H_dealer_gamma_pin_e_bf2f0f20",
+      "BTCUSDT_4H_flow_toxicity_vpin_fcef5464",
+      "ETHUSDT_30m_flow_toxicity_vpin_cd54222d",
+      "BTCUSDT_8H_flow_toxicity_vpin_f66b207d",
+      "ETHUSDT_6H_flow_toxicity_vpin_fc65beaa",
+      "ETHUSDT_12H_session_fix_rebala_3e59cbff",
+      "ETHUSDT_8H_dealer_gamma_pin_e_41ad323d"
+    ],
+    "elapsed_sec": 174.68
+  },
+  "part_b_benchmark": {
+    "target_ann_vol_used": 0.27,
+    "flagship_key": "PHASE12_RECOVERY_CC_EXP3",
+    "comparison_table": {
+      "PHASE12_RECOVERY_CC_EXP3": {
+        "n_days": 7942,
+        "n_years": 23,
+        "elapsed_years": 22.954,
+        "obs_per_year": 345.99,
+        "total_return_fixed_pct": 599.88,
+        "mean_annual_return_fixed_pct": 26.13,
+        "cagr_comp_pct": 28.76,
+        "final_equity_fixed": 699883.63,
+        "final_equity_comp": 33121642.07,
+        "sharpe_ddof1": 1.989,
+        "max_dd_pct_peak_to_trough": 6.83,
+        "max_dd_pct_init_scaled_trail": 10.21,
+        "max_dd_pct_static_from_start": 4.17,
+        "worst_day_pct": -3.63,
+        "days_lt_minus_5pct": 0,
+        "years_ge_25pct": 9,
+        "years_positive": 22,
+        "paused_days": 1,
+        "max_dd_pct_compounding": 9.84,
+        "worst_180d_dd_pct_comp": 9.51,
+        "roster_switches": 20,
+        "challenger_swaps": 15,
+        "recovery_unlock_days": 569,
+        "max_class_weight": 0.32
+      },
+      "PHASE11_CHAMPION_CHALLENGER_EXP3": {
+        "n_days": 7942,
+        "n_years": 23,
+        "elapsed_years": 22.954,
+        "obs_per_year": 345.99,
+        "total_return_fixed_pct": 594.16,
+        "mean_annual_return_fixed_pct": 25.88,
+        "cagr_comp_pct": 28.49,
+        "final_equity_fixed": 694156.78,
+        "final_equity_comp": 31545040.91,
+        "sharpe_ddof1": 2.0148,
+        "max_dd_pct_peak_to_trough": 6.74,
+        "max_dd_pct_init_scaled_trail": 9.21,
+        "max_dd_pct_static_from_start": 4.33,
+        "worst_day_pct": -3.74,
+        "days_lt_minus_5pct": 0,
+        "years_ge_25pct": 9,
+        "years_positive": 22,
+        "paused_days": 1,
+        "max_dd_pct_compounding": 8.92,
+        "worst_180d_dd_pct_comp": 8.62,
+        "roster_switches": 20,
+        "challenger_swaps": 15
+      },
+      "PHASE10_WFO_COV_EXP3": {
+        "n_days": 7942,
+        "n_years": 23,
+        "elapsed_years": 22.954,
+        "obs_per_year": 345.99,
+        "total_return_fixed_pct": 576.5,
+        "mean_annual_return_fixed_pct": 25.12,
+        "cagr_comp_pct": 27.64,
+        "final_equity_fixed": 676495.37,
+        "final_equity_comp": 27097660.42,
+        "sharpe_ddof1": 2.0966,
+        "max_dd_pct_peak_to_trough": 7.26,
+        "max_dd_pct_init_scaled_trail": 9.04,
+        "max_dd_pct_static_from_start": 4.33,
+        "worst_day_pct": -3.74,
+        "days_lt_minus_5pct": 0,
+        "years_ge_25pct": 11,
+        "years_positive": 21,
+        "paused_days": 1,
+        "max_dd_pct_compounding": 9.0,
+        "worst_180d_dd_pct_comp": 8.23,
+        "roster_switches": 5
+      },
+      "PHASE11_FROZEN_CHAMPIONS_CONTROL": {
+        "n_days": 7942,
+        "n_years": 23,
+        "elapsed_years": 22.954,
+        "obs_per_year": 345.99,
+        "total_return_fixed_pct": 576.48,
+        "mean_annual_return_fixed_pct": 25.11,
+        "cagr_comp_pct": 27.65,
+        "final_equity_fixed": 676482.78,
+        "final_equity_comp": 27140161.4,
+        "sharpe_ddof1": 2.1077,
+        "max_dd_pct_peak_to_trough": 7.21,
+        "max_dd_pct_init_scaled_trail": 13.16,
+        "max_dd_pct_static_from_start": 4.33,
+        "worst_day_pct": -3.74,
+        "days_lt_minus_5pct": 0,
+        "years_ge_25pct": 11,
+        "years_positive": 20,
+        "paused_days": 1,
+        "max_dd_pct_compounding": 12.43,
+        "worst_180d_dd_pct_comp": 8.23,
+        "roster_switches": 0,
+        "challenger_swaps": 0
+      },
+      "PHASE11_NAIVE_GREEDY_SWITCHER": {
+        "n_days": 7942,
+        "n_years": 23,
+        "elapsed_years": 22.954,
+        "obs_per_year": 345.99,
+        "total_return_fixed_pct": 266.76,
+        "mean_annual_return_fixed_pct": 11.62,
+        "cagr_comp_pct": 11.76,
+        "final_equity_fixed": 366761.13,
+        "final_equity_comp": 1284290.69,
+        "sharpe_ddof1": 1.1488,
+        "max_dd_pct_peak_to_trough": 7.4,
+        "max_dd_pct_init_scaled_trail": 15.63,
+        "max_dd_pct_static_from_start": 5.27,
+        "worst_day_pct": -3.59,
+        "days_lt_minus_5pct": 0,
+        "years_ge_25pct": 5,
+        "years_positive": 18,
+        "paused_days": 1,
+        "max_dd_pct_compounding": 14.74,
+        "worst_180d_dd_pct_comp": 8.64,
+        "roster_switches": 378
+      },
+      "PHASE12_PLUS_VIRGIN_PARTICIPANT": {
+        "n_days": 7942,
+        "n_years": 23,
+        "elapsed_years": 22.954,
+        "obs_per_year": 345.99,
+        "total_return_fixed_pct": 596.6,
+        "mean_annual_return_fixed_pct": 25.99,
+        "cagr_comp_pct": 28.58,
+        "final_equity_fixed": 696599.55,
+        "final_equity_comp": 32046752.16,
+        "sharpe_ddof1": 1.978,
+        "max_dd_pct_peak_to_trough": 6.84,
+        "max_dd_pct_init_scaled_trail": 10.21,
+        "max_dd_pct_static_from_start": 4.17,
+        "worst_day_pct": -3.63,
+        "days_lt_minus_5pct": 0,
+        "years_ge_25pct": 9,
+        "years_positive": 22,
+        "paused_days": 2,
+        "max_dd_pct_compounding": 9.84,
+        "worst_180d_dd_pct_comp": 9.51,
+        "roster_switches": 21,
+        "challenger_swaps": 16,
+        "recovery_unlock_days": 646,
+        "max_class_weight": 0.32
+      }
+    },
+    "flagship_splits": {
+      "discovery": {
+        "n_days": 6121,
+        "elapsed_years": 17.969,
+        "obs_per_year": 340.65,
+        "sharpe_ddof1": 2.2415,
+        "total_return_pct": 586.25,
+        "mean_ann_pct": 32.63,
+        "max_dd_pct": 10.21,
+        "max_dd_pct_compounding": 9.84,
+        "worst_day_pct": -3.63
+      },
+      "discovery_full_universe_2017_2021": {
+        "n_days": 1597,
+        "elapsed_years": 4.372,
+        "obs_per_year": 365.25,
+        "sharpe_ddof1": 3.5869,
+        "total_return_pct": 265.15,
+        "mean_ann_pct": 60.64,
+        "max_dd_pct": 7.19,
+        "max_dd_pct_compounding": 6.99,
+        "worst_day_pct": -2.76
+      },
+      "validation_2022_2023_10thgen": {
+        "n_days": 730,
+        "elapsed_years": 1.999,
+        "obs_per_year": 365.25,
+        "sharpe_ddof1": 0.6661,
+        "total_return_pct": 10.19,
+        "mean_ann_pct": 5.1,
+        "max_dd_pct": 9.18,
+        "max_dd_pct_compounding": 8.9,
+        "worst_day_pct": -2.18
+      },
+      "holdout_2024_2026_10thgen": {
+        "n_days": 1091,
+        "elapsed_years": 2.987,
+        "obs_per_year": 365.25,
+        "sharpe_ddof1": 0.3744,
+        "total_return_pct": 3.45,
+        "mean_ann_pct": 1.15,
+        "max_dd_pct": 4.21,
+        "max_dd_pct_compounding": 4.15,
+        "worst_day_pct": -0.97
+      }
+    },
+    "flagship_cost15x_total_return_pct": 554.11,
+    "recovery_unlock_days": 569,
+    "max_class_weight": 0.32,
+    "fresh_account_audit": {
+      "2022-01-01": {
+        "reset_day_id": 18993,
+        "fresh_account": {
+          "n_days": 1821,
+          "elapsed_years": 4.986,
+          "total_return_pct": 13.64,
+          "mean_ann_pct": 2.74,
+          "sharpe_ddof1": 0.5065,
+          "max_dd_pct_compounding": 9.02,
+          "worst_day_pct": -2.18,
+          "mean_scale": 2.804,
+          "prop_challenge_static": {
+            "mode": "STATIC_DD",
+            "n_challenges": 180,
+            "p1_pass_rate_pct": 8.33,
+            "p1_p2_pass_rate_pct": 3.89,
+            "fail_daily_dd_count": 0,
+            "fail_overall_dd_count": 0,
+            "timeout_count": 173,
+            "median_days_p1_pass": 145,
+            "median_days_p1_p2_pass": 240
+          },
+          "prop_challenge_trailing": {
+            "mode": "TRAILING_DD",
+            "n_challenges": 180,
+            "p1_pass_rate_pct": 8.33,
+            "p1_p2_pass_rate_pct": 3.89,
+            "fail_daily_dd_count": 0,
+            "fail_overall_dd_count": 0,
+            "timeout_count": 173,
+            "median_days_p1_pass": 145,
+            "median_days_p1_p2_pass": 240
+          }
+        },
+        "cumulative_dd_carried": {
+          "n_days": 1821,
+          "elapsed_years": 4.986,
+          "total_return_pct": 13.64,
+          "mean_ann_pct": 2.74,
+          "sharpe_ddof1": 0.5065,
+          "max_dd_pct_compounding": 9.02,
+          "worst_day_pct": -2.18,
+          "mean_scale": 2.804,
+          "prop_challenge_static": {
+            "mode": "STATIC_DD",
+            "n_challenges": 180,
+            "p1_pass_rate_pct": 8.33,
+            "p1_p2_pass_rate_pct": 3.89,
+            "fail_daily_dd_count": 0,
+            "fail_overall_dd_count": 0,
+            "timeout_count": 173,
+            "median_days_p1_pass": 145,
+            "median_days_p1_p2_pass": 240
+          },
+          "prop_challenge_trailing": {
+            "mode": "TRAILING_DD",
+            "n_challenges": 180,
+            "p1_pass_rate_pct": 8.33,
+            "p1_p2_pass_rate_pct": 3.89,
+            "fail_daily_dd_count": 0,
+            "fail_overall_dd_count": 0,
+            "timeout_count": 173,
+            "median_days_p1_pass": 145,
+            "median_days_p1_p2_pass": 240
+          }
+        }
+      },
+      "2024-01-01": {
+        "reset_day_id": 19723,
+        "fresh_account": {
+          "n_days": 1091,
+          "elapsed_years": 2.987,
+          "total_return_pct": 10.79,
+          "mean_ann_pct": 3.61,
+          "sharpe_ddof1": 0.5164,
+          "max_dd_pct_compounding": 6.38,
+          "worst_day_pct": -1.39,
+          "mean_scale": 5.433,
+          "prop_challenge_static": {
+            "mode": "STATIC_DD",
+            "n_challenges": 107,
+            "p1_pass_rate_pct": 10.28,
+            "p1_p2_pass_rate_pct": 0.0,
+            "fail_daily_dd_count": 0,
+            "fail_overall_dd_count": 0,
+            "timeout_count": 107,
+            "median_days_p1_pass": 151,
+            "median_days_p1_p2_pass": null
+          },
+          "prop_challenge_trailing": {
+            "mode": "TRAILING_DD",
+            "n_challenges": 107,
+            "p1_pass_rate_pct": 10.28,
+            "p1_p2_pass_rate_pct": 0.0,
+            "fail_daily_dd_count": 0,
+            "fail_overall_dd_count": 0,
+            "timeout_count": 107,
+            "median_days_p1_pass": 151,
+            "median_days_p1_p2_pass": null
+          }
+        },
+        "cumulative_dd_carried": {
+          "n_days": 1091,
+          "elapsed_years": 2.987,
+          "total_return_pct": 3.45,
+          "mean_ann_pct": 1.15,
+          "sharpe_ddof1": 0.3744,
+          "max_dd_pct_compounding": 4.15,
+          "worst_day_pct": -0.97,
+          "mean_scale": 2.046,
+          "prop_challenge_static": {
+            "mode": "STATIC_DD",
+            "n_challenges": 107,
+            "p1_pass_rate_pct": 0.0,
+            "p1_p2_pass_rate_pct": 0.0,
+            "fail_daily_dd_count": 0,
+            "fail_overall_dd_count": 0,
+            "timeout_count": 107,
+            "median_days_p1_pass": null,
+            "median_days_p1_p2_pass": null
+          },
+          "prop_challenge_trailing": {
+            "mode": "TRAILING_DD",
+            "n_challenges": 107,
+            "p1_pass_rate_pct": 0.0,
+            "p1_p2_pass_rate_pct": 0.0,
+            "fail_daily_dd_count": 0,
+            "fail_overall_dd_count": 0,
+            "timeout_count": 107,
+            "median_days_p1_pass": null,
+            "median_days_p1_p2_pass": null
+          }
+        }
+      }
+    },
+    "pbo_discovery_long": {
+      "pbo": 0.1,
+      "n_combos": 70,
+      "median_logit": 0.9163,
+      "mean_is_sharpe": 0.8505,
+      "mean_oos_sharpe": 0.6692,
+      "oos_positive_rate": 1.0,
+      "status": "OK"
+    },
+    "dsr_discovery": {
+      "sr_ann": 2.2415,
+      "sr_daily": 0.121447,
+      "psr": 1.0,
+      "dsr": 0.999966,
+      "sr_star_ann": 1.4919,
+      "n_days": 6121,
+      "n_trials": 4404513741,
+      "skew": 4.1444,
+      "kurtosis": 39.0829
+    },
+    "bootstrap_ci_95": {
+      "n_draws": 2000,
+      "block_len": 20,
+      "sharpe_ci95": [
+        1.3984,
+        1.9927
+      ],
+      "annual_return_pct_ci95": [
+        14.75,
+        23.59
+      ],
+      "prob_sharpe_gt_0": 1.0,
+      "prob_sharpe_gt_1": 1.0,
+      "prob_sharpe_gt_2": 0.024
+    },
+    "capacity_summary": {
+      "max_capacity_usd": 10241251256.23,
+      "estimated_portfolio_capacity_usd": 10241251256.23,
+      "small_cap_advantage_score": 0.5285,
+      "mean_edge_retention_100k": 0.9775,
+      "mean_edge_retention_500m": 0.7626
+    },
+    "institutional_13_metrics": {
+      "cagr_comp_pct": 28.76,
+      "mean_annual_return_fixed_pct": 26.13,
+      "sharpe_ratio": 1.989,
+      "sortino_ratio": 5.0732,
+      "calmar_comp": 2.923,
+      "calmar_fixed": 3.8256,
+      "max_dd_fixed_pct": 6.83,
+      "max_dd_compounding_pct": 9.84,
+      "worst_180d_dd_pct_comp": 9.51,
+      "profit_factor": 1.7187,
+      "expectancy_daily_pct": 0.0755,
+      "expectancy_trade_r": 0.2577,
+      "cvar_95_daily_pct": -0.9999,
+      "cvar_99_daily_pct": -1.606,
+      "deflated_sharpe_ratio": 0.999967,
+      "psr": 1.0,
+      "sr_star_ann": 1.3199,
+      "pbo": 0.1,
+      "mean_pairwise_sleeve_corr": 0.006,
+      "max_pairwise_sleeve_corr": 0.0903,
+      "effective_n_uncorrelated_bets": 15.883,
+      "estimated_portfolio_capacity_usd": 10241251256.23,
+      "small_cap_advantage_score": 0.5285,
+      "alpha_half_life_days": null,
+      "rolling_sharpe_decay_slope": -0.0012,
+      "performance_decay_alert": false,
+      "obs_per_year": 345.99,
+      "elapsed_years": 22.954,
+      "n_days": 7942,
+      "n_trials": 4404513741
+    },
+    "adversarial_stress": {
+      "baseline": {
+        "sharpe": 1.6974,
+        "total_return_pct": 33021.64,
+        "max_dd_compounding_pct": 9.84
+      },
+      "scenarios": {
+        "copycat_crowding_decay": {
+          "sharpe": 1.0877,
+          "total_return_pct": 2348.25,
+          "max_dd_compounding_pct": 25.56
+        },
+        "predatory_stop_hunt": {
+          "sharpe": 1.0481,
+          "total_return_pct": 3959.08,
+          "max_dd_compounding_pct": 25.5
+        },
+        "liquidity_crisis_cost_surge": {
+          "sharpe": 1.5229,
+          "total_return_pct": 17356.87,
+          "max_dd_compounding_pct": 13.27
+        },
+        "adversarial_block_bootstrap_p10": {
+          "sharpe": 1.4795,
+          "total_return_pct": 13381.49,
+          "max_dd_compounding_pct": 17.28
+        }
+      },
+      "nash_equilibrium_sharpe": 1.0481,
+      "adversarial_survival_score": 0.6401,
+      "passed_adversarial_gate": true
+    },
+    "five_edges_scorecard": {
+      "information_edge": {
+        "score": 93.12,
+        "evidence": "17 verified data streams, 10 causal drivers confirmed"
+      },
+      "analytical_edge": {
+        "score": 91.26,
+        "evidence": "43 families, DSR=1.000, Sharpe=1.99, PBO=0.100"
+      },
+      "structural_edge": {
+        "score": 79.11,
+        "evidence": "Neff=15.88 bets, CompDD=9.84%, PF=1.72, adv_survival=64.0%"
+      },
+      "capacity_edge": {
+        "score": 51.99,
+        "evidence": "small_cap_adv=0.53, est_capacity=$10,241,251,256"
+      },
+      "adaptive_edge": {
+        "score": 50.0,
+        "evidence": "meta_sharpe_uplift=-0.12, challenger_win_rate=N/A, decay_alert=False"
+      },
+      "composite_edge_score": 73.1
+    },
+    "gates": {
+      "comp_dd_le_10pct": true,
+      "worst_day_gt_minus_5pct": true,
+      "sharpe_ge_1_5": true,
+      "cost_1_5x_positive": true,
+      "dsr_disc_ge_0_95": true,
+      "pbo_le_0_30": true,
+      "adversarial_gate_passed": true,
+      "beats_naive_switcher": true,
+      "annual_return_ge_30r_full": false
+    }
+  },
+  "elapsed_sec": 295.64
+}

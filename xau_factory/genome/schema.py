@@ -161,12 +161,27 @@ def build_rich_parameter_space() -> list[ParamSpec]:
     """Declarative TradingView-style parameter registry (30+ configurable knobs)."""
     return [
         ParamSpec("entry_family", "choice", choices=(
+            # Base 25 + utility families
             "ou_reversion", "kalman_trend", "kalman_innov_rev", "wavelet_momentum",
             "fft_cycle", "hurst_breakout", "fpt_drift", "entropy_breakout",
             "wasserstein_shift", "path_sig_momentum", "stat_arb_real_yield",
             "stat_arb_dxy", "micro_clv_rev", "ema_cross", "macd_mom", "rsi_reversion",
-            "donchian_breakout", "bb_reversion", "ichimoku_trend", "psar_trend",
-            "stoch_rev", "pivot_bounce", "engulfing_confirm", "symbolic_gp",
+            "donchian_breakout", "donchian_40", "zscore_mr", "bb_reversion",
+            "ichimoku_trend", "psar_trend", "stoch_rev", "pivot_bounce",
+            "engulfing_confirm", "rsi_divergence",
+            # Phase 3/4 causal regime alphas (6)
+            "volatility_squeeze_breakout", "post_shock_fade", "multi_horizon_hurst_switch",
+            "liquidity_sweep_reversal", "asymmetric_skew_trend", "vol_adjusted_carry_momentum",
+            # Phase 5 macro-crisis & short-balanced alphas (6)
+            "macro_rate_trend_breakout", "vix_expansion_crisis_trend",
+            "short_bias_breakdown_momentum", "dual_timeframe_macro_pullback",
+            "volatility_regime_mean_reversion", "cross_horizon_tsmom_volscale",
+            # Phase 11 participant-behavior & microstructure alphas (6)
+            "forced_liquidation_cascade_reversal", "dealer_gamma_pin_exhaustion",
+            "crowded_algo_herding_contrarian", "flow_toxicity_vpin_absorption",
+            "session_fix_rebalance_flow", "funding_carry_squeeze_asymmetry",
+            # Autonomous symbolic GP
+            "symbolic_gp",
         )),
         ParamSpec("entry_tf", "choice", choices=("5m", "15m", "30m", "1H", "2H", "4H", "1D")),
         ParamSpec("regime_tf", "choice", choices=("1H", "2H", "4H", "1D")),

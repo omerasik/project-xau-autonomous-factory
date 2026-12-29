@@ -22,6 +22,8 @@ FEATURE_TERMINALS: tuple[str, ...] = (
     "curv", "levy_area", "rqa_rr", "lyap", "wasserstein",
     "ols_dfii10_z", "ols_dxy_z", "gk_vol_z", "cs_spread_z", "clv", "wick_asym",
     "rsi_c", "macd_h_z", "adx_c", "stoch_c", "bb_pctb_c", "vol_z", "htf_trend_z",
+    "vpin_toxicity_z", "kyle_lambda_z", "forced_liq_pressure",
+    "algo_crowding_sync", "gamma_pin_magnet", "carry_funding_crowding",
 )
 
 UNARY_OPS: tuple[str, ...] = ("neg", "abs", "tanh", "sign", "clip2", "sq_signed")

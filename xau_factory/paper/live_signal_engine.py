@@ -277,3 +277,83 @@ def generate_phase8_live_signals(
         },
         "signals": signals,
     }
+
+
+def build_live_governance_and_regime_card(
+    daily_df: pd.DataFrame,
+    macro_df_causal: pd.DataFrame | None = None,
+    active_sleeves: tuple[str, ...] | list[str] = (),
+) -> dict[str, Any]:
+    """Build strictly causal PAPER_ONLY live supervisor card with 5-regime simplex & decay health."""
+    from xau_factory.adaptive.probabilistic_regimes import (
+        PROB_REGIME_NAMES,
+        compute_daily_portfolio_regime_simplex,
+    )
+    from xau_factory.discovery.alpha_decay_capacity import (
+        estimate_causal_alpha_decay,
+        rolling_causal_decay_hazard,
+    )
+
+    if daily_df is None or daily_df.empty:
+        return {
+            "mode": "PAPER_ONLY",
+            "autonomous_live_mutation_allowed": False,
+            "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+            "regime_names": dict(PROB_REGIME_NAMES),
+            "regime_probs": {name: 0.2 for name in PROB_REGIME_NAMES.values()},
+            "dominant_regime": "SIDEWAYS_RANGE",
+            "entropy": 1.0,
+            "crisis_prob": 0.0,
+            "risk_throttle": 1.0,
+            "kill_switch_status": "NORMAL",
+            "sleeve_decay_health": {},
+        }
+
+    reg = compute_daily_portfolio_regime_simplex(daily_df, macro_df_causal)
+    last_probs = reg["probs"][-1]
+    dom_id = int(reg["dominant_regime"][-1])
+    crisis_p = float(reg["crisis_prob"][-1])
+    throttle = float(reg["risk_throttle"][-1])
+    entropy = float(reg["entropy"][-1])
+
+    if crisis_p >= 0.65 or throttle <= 0.15:
+        ks_status = "KILL_SWITCH_ACTIVE"
+    elif crisis_p >= 0.35 or throttle < 0.75:
+        ks_status = "DEGRADED_DEFENSIVE"
+    else:
+        ks_status = "NORMAL"
+
+    cols = list(active_sleeves) if active_sleeves else list(daily_df.columns)
+    cols = [c for c in cols if c in daily_df.columns]
+    decay_health: dict[str, dict[str, Any]] = {}
+    if cols:
+        sub_mat = daily_df[cols].fillna(0.0).to_numpy(dtype=np.float64)
+        hazards = rolling_causal_decay_hazard(sub_mat)
+        for j, sid in enumerate(cols):
+            dec = estimate_causal_alpha_decay(sub_mat[:, j])
+            hz = float(hazards[-1, j])
+            decay_health[sid] = {
+                "current_decay_hazard": round(hz, 4),
+                "is_decaying": bool(dec["is_decaying"]),
+                "recent_sharpe": dec["recent_sharpe"],
+                "historical_sharpe": dec["historical_sharpe"],
+                "half_life_days": dec["half_life_days"],
+                "status": "DEMOTE_REVIEW" if hz >= 0.78 else ("WATCH" if hz >= 0.45 else "HEALTHY"),
+            }
+
+    return {
+        "mode": "PAPER_ONLY",
+        "autonomous_live_mutation_allowed": False,
+        "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+        "regime_names": dict(PROB_REGIME_NAMES),
+        "regime_probs": {
+            PROB_REGIME_NAMES[i]: round(float(last_probs[i]), 4) for i in range(len(last_probs))
+        },
+        "dominant_regime": PROB_REGIME_NAMES.get(dom_id, "SIDEWAYS_RANGE"),
+        "entropy": round(entropy, 4),
+        "crisis_prob": round(crisis_p, 4),
+        "risk_throttle": round(throttle, 4),
+        "kill_switch_status": ks_status,
+        "sleeve_decay_health": decay_health,
+    }
+

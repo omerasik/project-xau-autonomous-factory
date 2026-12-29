@@ -175,6 +175,90 @@ e200P = ta.ema(close, 200)
 rsiP = ta.rsi(close, 14)
 longSig  = e50P > e200P and adxP >= 18.0 and ta.crossover(rsiP, 42.0) and close > e200P
 shortSig = e50P < e200P and adxP >= 18.0 and ta.crossunder(rsiP, 58.0) and close < e200P"""
+    elif fam == "forced_liquidation_cascade_reversal":
+        sig_block = f"""hhLiq = ta.highest(high[1], 20)
+llLiq = ta.lowest(low[1], 20)
+lrLiq = math.abs(math.log(math.max(close, 1e-6) / math.max(close[1], 1e-6)))
+kyleRaw = lrLiq / math.max(volume, 1.0)
+kyleZ = (kyleRaw - ta.sma(kyleRaw, 64)) / math.max(ta.stdev(kyleRaw, 64), 1e-9)
+rngLiq = math.max(high - low, 1e-9)
+clvLiq = (close - low) / rngLiq
+liqThr = {0.65 * thresh:.2f}
+longSig  = low < llLiq and close > llLiq and clvLiq >= 0.45 and kyleZ >= liqThr
+shortSig = high > hhLiq and close < hhLiq and clvLiq <= 0.55 and kyleZ >= liqThr"""
+    elif fam == "dealer_gamma_pin_exhaustion":
+        sig_block = f"""atrG = ta.atr(14)
+atrGm = ta.sma(atrG, 60)
+stepG = math.pow(10.0, math.floor(math.log10(math.max(close[1], 1e-6)) - 1.0))
+strikeG = math.round(close[1] / stepG) * stepG
+devAtrG = (close - strikeG) / math.max(atrG, 1e-9)
+distFracG = math.abs(close - strikeG) / math.max(stepG, 1e-9)
+pinOk = distFracG <= 0.45 and atrG <= atrGm * 1.05
+escOk = atrG >= atrGm * {1.15 * max(0.2, thresh):.2f} and math.abs(close - strikeG) > math.abs(close[1] - strikeG)
+longSig  = (escOk and devAtrG >= {1.2 * thresh:.2f} and close > close[1]) or (pinOk and devAtrG <= {-0.35 * thresh:.2f})
+shortSig = (escOk and devAtrG <= {-1.2 * thresh:.2f} and close < close[1]) or (pinOk and devAtrG >= {0.35 * thresh:.2f})"""
+    elif fam == "crowded_algo_herding_contrarian":
+        sync_th = min(0.95, max(0.40, 0.65 + 0.15 * thresh))
+        sig_block = f"""vEmaH = ta.ema(close, 12) > ta.ema(close, 50) ? 1.0 : -1.0
+rH = ta.rsi(close, 14)
+vRsiH = rH > 60.0 ? 1.0 : (rH < 40.0 ? -1.0 : 0.0)
+[_, _, mHistH] = ta.macd(close, 12, 26, 9)
+vMacdH = mHistH > 0.0 ? 1.0 : (mHistH < 0.0 ? -1.0 : 0.0)
+vDonH = close > ta.highest(high[1], 20) ? 1.0 : (close < ta.lowest(low[1], 20) ? -1.0 : 0.0)
+[_, bbUpH, bbDnH] = ta.bb(close, 20, 2.0)
+vBbH = close > bbUpH ? 1.0 : (close < bbDnH ? -1.0 : 0.0)
+syncH = (vEmaH + vRsiH + vMacdH + vDonH + vBbH) / 5.0
+rngH = math.max(high - low, 1e-9)
+clvH = (close - low) / rngH
+elevH = rngH >= 0.9 * ta.atr(14)
+longSig  = elevH and syncH <= -{sync_th:.2f} and clvH >= 0.45
+shortSig = elevH and syncH >= {sync_th:.2f} and clvH <= 0.55"""
+    elif fam == "flow_toxicity_vpin_absorption":
+        sig_block = f"""atrVpin = math.max(ta.atr(14), 1e-9)
+rngVpin = math.max(high - low, 1e-9)
+clvVpin = (close - low) / rngVpin
+bodyVpin = close - open
+dispVpin = math.abs(bodyVpin) / atrVpin
+volZ = (volume - ta.sma(volume, 48)) / math.max(ta.stdev(volume, 48), 1e-9)
+vBuy = volume * (0.5 + 0.5 * ((2.0 * close - high - low) / rngVpin))
+vImb = math.abs(2.0 * vBuy - volume) / math.max(volume, 1e-9)
+vpinRaw = ta.sma(vImb, 32)
+vpinZ = (vpinRaw - ta.sma(vpinRaw, 64)) / math.max(ta.stdev(vpinRaw, 64), 1e-9)
+absLong  = volZ >= {0.65 * thresh:.2f} and dispVpin <= 0.45 and rngVpin >= 0.60 * atrVpin and clvVpin >= 0.58
+absShort = volZ >= {0.65 * thresh:.2f} and dispVpin <= 0.45 and rngVpin >= 0.60 * atrVpin and clvVpin <= 0.42
+brkLong  = vpinZ >= {0.80 * thresh:.2f} and dispVpin >= {0.85 * thresh:.2f} and bodyVpin > 0 and clvVpin >= 0.60
+brkShort = vpinZ >= {0.80 * thresh:.2f} and dispVpin >= {0.85 * thresh:.2f} and bodyVpin < 0 and clvVpin <= 0.40
+longSig  = absLong or brkLong
+shortSig = absShort or brkShort"""
+    elif fam == "session_fix_rebalance_flow":
+        sig_block = f"""hUtc = hour(time, "UTC")
+inFix = (hUtc >= 0 and hUtc <= 2) or (hUtc >= 7 and hUtc <= 9) or (hUtc >= 13 and hUtc <= 17)
+var float fixEntryPx = close
+var float lastFixMove = 0.0
+var int postFixAge = 999
+if inFix and not inFix[1]
+    fixEntryPx := close[1]
+    postFixAge := 999
+else if inFix[1] and not inFix
+    lastFixMove := (close[1] - fixEntryPx) / math.max(ta.atr(14), 1e-9)
+    postFixAge := 0
+else if not inFix
+    postFixAge += 1
+clvFix = (close - low) / math.max(high - low, 1e-9)
+longSig  = not inFix and postFixAge <= 1 and lastFixMove <= {-0.85 * thresh:.2f} and clvFix >= 0.35
+shortSig = not inFix and postFixAge <= 1 and lastFixMove >= {0.85 * thresh:.2f} and clvFix <= 0.65"""
+    elif fam == "funding_carry_squeeze_asymmetry":
+        sig_block = f"""lrC = math.log(math.max(close, 1e-6) / math.max(close[1], 1e-6))
+dnC = math.min(lrC, 0.0)
+dnSemi = math.sqrt(math.max(ta.sma(dnC * dnC, 60), 1e-12))
+crowdC = ta.sma(lrC, 60) / math.max(dnSemi, 1e-6)
+peakPos = ta.highest(crowdC, 10)
+peakNeg = ta.lowest(crowdC, 10)
+hh10C = ta.highest(high[1], 10)
+ll10C = ta.lowest(low[1], 10)
+atrOkC = ta.atr(14) >= ta.sma(ta.atr(14), 60) * 1.02
+longSig  = atrOkC and peakNeg <= {-0.85 * thresh:.2f} and close > hh10C
+shortSig = atrOkC and peakPos >= {0.85 * thresh:.2f} and close < ll10C"""
     else:
         sig_block = f"""// Approximation proxy for {fam} ({formula_comment}) — exact math lives in Python/C engine (incl. post_shock_fade, multi_horizon_hurst_switch, asymmetric_skew_trend, macro_rate_trend_breakout, volatility_regime_mean_reversion)!
 meanVal  = ta.sma(close, 60)
