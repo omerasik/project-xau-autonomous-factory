@@ -19,6 +19,7 @@ FRED_SERIES: dict[str, str] = {
     "DFII10": "10-Year Treasury Inflation-Indexed Security (Real Yield)",
     "DFF": "Effective Federal Funds Rate",
     "VIXCLS": "CBOE Volatility Index (VIX)",
+    "GVZCLS": "CBOE Gold ETF Volatility Index (GVZ)",
 }
 
 
@@ -116,6 +117,7 @@ def build_yahoo_macro_fallback(raw_dir: Path, out_parquet: Path) -> dict:
       ^TNX     -> DGS10    (US 10Y Treasury Yield %)
       ^IRX     -> DFF      (13-Week T-Bill short rate %)
       ^VIX     -> VIXCLS   (CBOE Volatility Index)
+      ^GVZ     -> GVZCLS   (CBOE Gold ETF Volatility Index)
       DFII10   -> yield-curve slope/spread proxy (^TNX - ^IRX), documented explicitly
     """
     raw_dir.mkdir(parents=True, exist_ok=True)
@@ -124,6 +126,7 @@ def build_yahoo_macro_fallback(raw_dir: Path, out_parquet: Path) -> dict:
         ("%5ETNX", "DGS10", "US 10Y Treasury Yield — Yahoo daily close"),
         ("%5EIRX", "DFF", "13-Week T-Bill Yield (short-rate proxy) — Yahoo daily close"),
         ("%5EVIX", "VIXCLS", "CBOE Volatility Index (VIX) — Yahoo daily close"),
+        ("%5EGVZ", "GVZCLS", "CBOE Gold ETF Volatility Index (GVZ) — Yahoo daily close"),
     ]
     long_frames: list[pd.DataFrame] = []
     summary: dict[str, dict] = {}
