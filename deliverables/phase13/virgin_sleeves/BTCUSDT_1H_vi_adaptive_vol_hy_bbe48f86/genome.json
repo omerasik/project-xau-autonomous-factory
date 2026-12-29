@@ -1,0 +1,65 @@
+{
+  "entry_model": {
+    "family": "vi_adaptive_vol_hybrid",
+    "threshold": 1.0
+  },
+  "math_features": {},
+  "long_conditions": {
+    "enabled": true
+  },
+  "short_conditions": {
+    "enabled": true
+  },
+  "market_regime": {
+    "enabled": false
+  },
+  "timeframe": {
+    "entry_tf": "1H",
+    "regime_tf": "4H",
+    "risk_tf": "1H"
+  },
+  "session_filter": {
+    "session": "ALL_NON_ROLLOVER"
+  },
+  "confirmation_filters": [],
+  "stop_loss_model": {
+    "model": "atr",
+    "param": 3.0,
+    "lookback": 14
+  },
+  "take_profit_model": {
+    "enabled": true,
+    "tp_r": 5.0
+  },
+  "exit_model": {
+    "be_enabled": true,
+    "be_trigger_r": 2.0,
+    "be_offset_r": 0.05,
+    "trail_enabled": false,
+    "trail_mult": 0.0,
+    "trail_start_r": 0.0,
+    "partial_enabled": false,
+    "partial_tp_r": 0.0,
+    "partial_tp_frac": 0.0,
+    "be_on_partial": false,
+    "time_enabled": false,
+    "max_hold_bars": 0,
+    "use_signal_exit": 0,
+    "use_regime_exit": 0
+  },
+  "position_management": {
+    "order_type": 0,
+    "order_offset_atr": 0.0,
+    "cooldown_bars": 0
+  },
+  "risk_management": {
+    "initial_capital": 100000.0,
+    "risk_pct": 0.01,
+    "leverage": 5.0,
+    "min_sl_dist": 5.0,
+    "symbol": "BTCUSDT"
+  },
+  "adaptation_model": {
+    "enabled": false
+  }
+}
