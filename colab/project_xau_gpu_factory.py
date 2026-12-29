@@ -2230,9 +2230,9 @@ def build_colab_43_family_signals(
     repo_dir: str | Path | None = None,
     min_sl_dist: float = 0.01,
     only_families: Sequence[str] | None = None,
-    include_vol_intelligence: bool = False,
+    include_vol_intelligence: bool = True,
 ) -> tuple[np.ndarray, list[dict[str, Any]]]:
-    """Phase 11/12 Colab helper returning 43 families (or 47 with `include_vol_intelligence=True`)."""
+    """Phase 11/12 Colab helper returning 47 families (43 + 4 Volatility Intelligence)."""
     return build_colab_31_family_signals(
         bars_data=bars_data,
         lookbacks=lookbacks,
@@ -2564,7 +2564,7 @@ def run_autonomous_self_training_gpu_loop(
 
     sig_builder = build_colab_43_family_signals if include_phase11_alphas else build_colab_37_family_signals
     ver_tag = "v7" if include_phase11_alphas else "v6"
-    n_fams_label = 43 if include_phase11_alphas else 37
+    n_fams_label = 47 if include_phase11_alphas else 37
 
     n_sl_a = int(prof["n_sl_atr"])
     n_sl_p = int(prof["n_sl_pct"])
