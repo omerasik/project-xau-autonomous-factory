@@ -663,7 +663,7 @@ def reconstruct_signal_and_sl(
 ) -> tuple[np.ndarray, np.ndarray]:
     """Deterministically reconstruct `(sig_dir, sl_dist)` for exact CPU verification (supports all 31 families)."""
     src = str(sig_spec.get("source", "native"))
-    if src in ("phase3_alpha", "phase5_alpha", "xau_factory"):
+    if src in ("phase3_alpha", "phase5_alpha", "vol_intelligence", "xau_factory"):
         if repo_dir is not None and str(repo_dir) not in sys.path:
             sys.path.insert(0, str(repo_dir))
         if bars_data is None:
@@ -676,6 +676,9 @@ def reconstruct_signal_and_sl(
         elif src == "phase5_alpha":
             from xau_factory.features.phase5_alphas import compute_phase5_alpha
             sig_dir, _, _ = compute_phase5_alpha(bars_data, fam, threshold=th)
+        elif src == "vol_intelligence":
+            from xau_factory.features.volatility_intelligence import compute_vol_intelligence_alpha
+            sig_dir, _, _ = compute_vol_intelligence_alpha(bars_data, fam, threshold=th)
         else:
             from xau_factory.genome.compiler import build_feature_bank, compute_entry_signal
             fb = feature_bank
@@ -1978,6 +1981,13 @@ COLAB_PHASE5_ALPHA6_FAMILIES: tuple[str, ...] = (
     "cross_horizon_tsmom_volscale",
 )
 
+COLAB_VOL_INTEL_ALPHA4_FAMILIES: tuple[str, ...] = (
+    "vi_vol_squeeze_breakout",
+    "vi_iv_spike_fade",
+    "vi_vrp_trend_filter",
+    "vi_adaptive_vol_hybrid",
+)
+
 
 def detect_colab_gpu_profile() -> dict[str, Any]:
     """Auto-detect Colab GPU tier (H100/A100/L4/T4/CPU) and return tuned batch/grid settings."""
@@ -2037,11 +2047,13 @@ def build_colab_31_family_signals(
     min_sl_dist: float = 0.01,
     only_families: Sequence[str] | None = None,
     include_phase5_alphas: bool = True,
+    include_vol_intelligence: bool = True,
 ) -> tuple[np.ndarray, list[dict[str, Any]]]:
-    """Build strictly causal int8 signal matrix across ALL 37 strategy families + native lookback bank.
+    """Build strictly causal int8 signal matrix across ALL 41 strategy families + native lookback bank.
 
-    100% backwards-compatible with Colab v4 callers while automatically adding the 6 Phase 5
-    macro-crisis & short-balanced alphas (`include_phase5_alphas=True`).
+    100% backwards-compatible with Colab v4/v5/v6 callers while automatically adding the 6 Phase 5
+    macro-crisis & short-balanced alphas (`include_phase5_alphas=True`) and the 4 Adaptive
+    Volatility Intelligence alphas (`include_vol_intelligence=True`).
     """
     if repo_dir is not None and str(repo_dir) not in sys.path:
         sys.path.insert(0, str(repo_dir))
@@ -2093,6 +2105,21 @@ def build_colab_31_family_signals(
         except Exception as exc:
             print(f"[WARN] Could not import phase5_alphas ({exc}); continuing with 31 families.")
 
+    # 3b. All 4 Adaptive Volatility Intelligence causal alphas (Tom Sosnoff / VRP module)
+    if include_vol_intelligence:
+        try:
+            from xau_factory.features.volatility_intelligence import compute_vol_intelligence_alpha
+            for fam in COLAB_VOL_INTEL_ALPHA4_FAMILIES:
+                if allow is not None and fam not in allow:
+                    continue
+                for th in thresholds:
+                    th_f = round(float(th), 4)
+                    sig_vi, _, _ = compute_vol_intelligence_alpha(bars_data, fam, threshold=th_f)
+                    rows.append(np.ascontiguousarray(sig_vi, dtype=np.int8))
+                    specs.append({"family": fam, "threshold": th_f, "source": "vol_intelligence"})
+        except Exception as exc:
+            print(f"[WARN] Could not import volatility_intelligence ({exc}); continuing with 37 families.")
+
     # 4. Remaining 25 full xau_factory families (strictly causal FeatureBank)
     try:
         from xau_factory.genome.compiler import build_feature_bank, compute_entry_signal
@@ -2137,6 +2164,30 @@ def build_colab_37_family_signals(
         min_sl_dist=min_sl_dist,
         only_families=only_families,
         include_phase5_alphas=True,
+        include_vol_intelligence=False,
+    )
+
+
+def build_colab_41_family_signals(
+    bars_data: Any,
+    lookbacks: Sequence[int] = (10, 14, 20, 28, 40, 55, 80, 120, 160),
+    thresholds: Sequence[float] = (0.85, 1.0, 1.25),
+    include_zscore_mr: bool = True,
+    repo_dir: str | Path | None = None,
+    min_sl_dist: float = 0.01,
+    only_families: Sequence[str] | None = None,
+) -> tuple[np.ndarray, list[dict[str, Any]]]:
+    """Colab v7 helper returning ALL 41 strategy families (37 + 4 Volatility Intelligence) + native bank."""
+    return build_colab_31_family_signals(
+        bars_data=bars_data,
+        lookbacks=lookbacks,
+        thresholds=thresholds,
+        include_zscore_mr=include_zscore_mr,
+        repo_dir=repo_dir,
+        min_sl_dist=min_sl_dist,
+        only_families=only_families,
+        include_phase5_alphas=True,
+        include_vol_intelligence=True,
     )
 
 
