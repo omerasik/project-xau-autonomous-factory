@@ -46,6 +46,8 @@ def test_dashboard_html_valid_and_theme_compliant():
     assert "tab-dynamic" in html
     assert "tab-montecarlo" in html
     assert "themechange" in html
+    assert "spotlight-grid" in html
+    assert "lb-sort" in html
     assert ":root {" not in html
     assert "const D = " in html
     # Ensure embedded JSON parses cleanly
@@ -56,6 +58,7 @@ def test_dashboard_html_valid_and_theme_compliant():
     assert payload["mode"] == "PAPER_ONLY"
     assert "equity" in payload and "dates" in payload["equity"]
     assert "mc_pools" in payload and "oos_2024_2026" in payload["mc_pools"]
+    assert payload["leaderboard"] and all(r.get("fam") for r in payload["leaderboard"])
 
 
 def test_phase13_vol_intel_virgin_summary_exists():

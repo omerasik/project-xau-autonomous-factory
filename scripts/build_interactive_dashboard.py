@@ -261,7 +261,203 @@ def _collect_sleeves_and_trades(
     return leaderboard, trades_out
 
 
-def build_dashboard(root: Path = ROOT) -> Path:
+def _format_compact_json(payload: dict[str, Any]) -> str:
+    """Format JSON compactly while wrapping long arrays so lines stay readable for view_file."""
+    lines = ["{"]
+    items = list(payload.items())
+    for idx, (k, v) in enumerate(items):
+        comma = "," if idx < len(items) - 1 else ""
+        if isinstance(v, list) and len(v) > 4:
+            lines.append(f'"{k}":[')
+            for j, elem in enumerate(v):
+                ec = "," if j < len(v) - 1 else ""
+                lines.append(json.dumps(elem, separators=(",", ":"), default=str) + ec)
+            lines.append(f"]{comma}")
+        else:
+            raw = json.dumps(v, separators=(",", ":"), default=str)
+            lines.append(f'"{k}":{raw}{comma}')
+    lines.append("}")
+    return "\n".join(lines).replace("</", "<\\/")
+
+
+def _build_compact_payload(
+    payload: dict[str, Any],
+    leaderboard: list[dict[str, Any]],
+    trades: list[dict[str, Any]],
+    fwd: dict[str, Any],
+    equity_data: dict[str, Any],
+    mc_pools: dict[str, list[float]],
+) -> dict[str, Any]:
+    """Build a compact yet 100%-real payload covering all 4 leaderboard groups and 3 trade groups."""
+    def _slim_lb(r: dict[str, Any]) -> dict[str, Any]:
+        return {
+            "sid": r["sid"], "sym": r["sym"], "tf": r["tf"], "fam": r["fam"],
+            "grp": r["grp"], "w_pct": r["w_pct"], "health": r["health"],
+            "disc_r": r["disc_r"], "val_r": r["val_r"], "hold_r": r["hold_r"],
+            "wr": r["wr"], "pf": r["pf"], "dual_oos": r["dual_oos"],
+        }
+
+    champs = [r for r in leaderboard if r["grp"] == "Aktif Champion"]
+    shadows = sorted(
+        [r for r in leaderboard if r["grp"] == "Shadow Challenger"],
+        key=lambda x: -(x["val_r"] + x["hold_r"]),
+    )[:12]
+    p12_v = [r for r in leaderboard if r["grp"] == "Bakir Phase 12"]
+    p13_v = [r for r in leaderboard if r["grp"] == "Bakir Phase 13 GVZ/VRP"]
+    compact_lb = [_slim_lb(r) for r in (champs + shadows + p12_v + p13_v)]
+
+    def _slim_tr(t: dict[str, Any]) -> dict[str, Any]:
+        return {
+            "sym": t["sym"], "tf": t["tf"], "fam": t["fam"], "grp": t["grp"],
+            "dir": t["dir"], "ex_ts": t["ex_ts"], "en_px": t["en_px"],
+            "ex_px": t["ex_px"], "r": t["r"], "reason": t["reason"], "period": t["period"],
+        }
+
+    def _pick_group_trades(grp_name: str, total: int) -> list[dict[str, Any]]:
+        rows = [t for t in trades if t["grp"] == grp_name]
+        picked: list[dict[str, Any]] = []
+        seen: set[int] = set()
+        # Ensure period diversity (Hold 24-26, Val 22-23, Discovery)
+        per_p = max(1, total // 3)
+        for period in ("Hold 24-26", "Val 22-23", "Discovery"):
+            c = 0
+            for idx, r in enumerate(rows):
+                if idx in seen or r["period"] != period:
+                    continue
+                picked.append(r)
+                seen.add(idx)
+                c += 1
+                if c >= per_p:
+                    break
+        for idx, r in enumerate(rows):
+            if len(picked) >= total:
+                break
+            if idx not in seen:
+                picked.append(r)
+                seen.add(idx)
+        return picked[:total]
+
+    compact_tr = [_slim_tr(t) for t in (
+        _pick_group_trades("Aktif Champion", 18)
+        + _pick_group_trades("Bakir Phase 12", 16)
+        + _pick_group_trades("Bakir Phase 13 GVZ/VRP", 14)
+    )]
+    compact_tr.sort(key=lambda x: x["ex_ts"], reverse=True)
+
+    open_slim = [
+        {
+            "role": o.get("role"), "symbol": o.get("symbol"), "timeframe": o.get("timeframe"),
+            "family": o.get("family"), "direction": o.get("direction"),
+            "entry_price": round(float(o.get("entry_price", 0.0)), 4),
+            "current_price": round(float(o.get("current_price", 0.0)), 4),
+            "stop_loss": round(float(o.get("stop_loss", 0.0)), 2) if o.get("stop_loss") is not None else None,
+            "take_profit": round(float(o.get("take_profit", 0.0)), 2) if o.get("take_profit") is not None else None,
+            "risk_usd_base": round(float(o.get("risk_usd_base", 0.0)), 2),
+            "unrealized_r": round(float(o.get("unrealized_r", 0.0)), 3),
+            "unrealized_pnl_usd_base": round(float(o.get("unrealized_pnl_usd_base", 0.0)), 2),
+        }
+        for o in fwd.get("open_positions", [])
+    ]
+    closed_slim = [
+        {
+            "exit_ts_utc": t.get("exit_ts_utc"), "symbol": t.get("symbol"),
+            "timeframe": t.get("timeframe"), "family": t.get("family"),
+            "direction": t.get("direction"),
+            "entry_price": round(float(t.get("entry_price", 0.0)), 4),
+            "exit_price": round(float(t.get("exit_price", 0.0)), 4),
+            "exit_reason": t.get("exit_reason"),
+            "realized_r": round(float(t.get("realized_r", 0.0)), 3),
+            "net_pnl_usd_base": round(float(t.get("net_pnl_usd_base", 0.0)), 2),
+        }
+        for t in fwd.get("recent_closed_trades", [])[:20]
+    ]
+    cards_slim = [
+        {
+            "role": c.get("role"), "symbol": c.get("symbol"), "timeframe": c.get("timeframe"),
+            "family": c.get("family"), "action": c.get("action"),
+            "entry_ref_price": round(float(c.get("entry_ref_price", 0.0)), 4),
+            "dynamic_weight_pct": c.get("dynamic_weight_pct"),
+            "dynamic_risk_usd": round(float(c.get("dynamic_risk_usd", 0.0)), 2),
+            "last_signal_action": c.get("last_signal_action"),
+            "last_signal_ts_utc": c.get("last_signal_ts_utc"),
+            "health_status": c.get("health_status"),
+        }
+        for c in fwd.get("signal_cards", [])
+    ]
+
+    dates = equity_data.get("dates", [])
+    step = 3
+    e_idx = sorted(set(list(range(0, len(dates), step)) + ([len(dates) - 1] if dates else [])))
+    compact_eq = {
+        "dates": [dates[i] for i in e_idx],
+        "series": {
+            k: {"cum_r": [sr["cum_r"][i] for i in e_idx]}
+            for k, sr in equity_data.get("series", {}).items()
+        },
+    }
+
+    def _stride_to(arr: list[float], target: int = 65) -> list[float]:
+        if len(arr) <= target:
+            return arr
+        s = max(1, len(arr) // target)
+        return arr[::s][:target]
+
+    compact_mc = {k: _stride_to(v, 65) for k, v in mc_pools.items()}
+
+    comp_slim = {
+        k: {
+            "mean_annual_return_fixed_pct": v.get("mean_annual_return_fixed_pct", 0.0),
+            "sharpe_ddof1": v.get("sharpe_ddof1", 0.0),
+            "max_dd_pct_compounding": v.get("max_dd_pct_compounding", 0.0),
+            "worst_day_pct": v.get("worst_day_pct", 0.0),
+            "challenger_swaps": v.get("challenger_swaps", 0),
+        }
+        for k, v in payload.get("p12_comparison", {}).items()
+    }
+    edges_slim = {
+        k: {"score": v.get("score", 0.0)} if isinstance(v, dict) else {"score": 0.0}
+        for k, v in payload.get("p12_five_edges", {}).items()
+    }
+    fa = payload.get("p12_fresh_audit", {}).get("2024-01-01", {}).get("fresh_account", {})
+    fresh_slim = {
+        "2024-01-01": {
+            "fresh_account": {
+                "total_return_pct": fa.get("total_return_pct", 0.0),
+                "mean_scale": fa.get("mean_scale", 0.0),
+            }
+        }
+    }
+
+    return {
+        "generated_utc": payload["generated_utc"],
+        "mode": payload["mode"],
+        "cumulative_trials": payload["cumulative_trials"],
+        "p12_comparison": comp_slim,
+        "p12_five_edges": edges_slim,
+        "p12_fresh_audit": fresh_slim,
+        "p12_gates": payload["p12_gates"],
+        "p13_summary": {
+            "dual_oos_positive_count": payload["p13_summary"]["dual_oos_positive_count"],
+            "n_survivors": payload["p13_summary"]["n_survivors"],
+        },
+        "registry": payload["registry"],
+        "forward": {
+            "generated_utc": fwd.get("generated_utc"),
+            "capital_usd": fwd.get("capital_usd", 100000),
+            "base_risk_pct": fwd.get("base_risk_pct", 0.01),
+            "portfolio_state": fwd.get("portfolio_state", {}),
+            "open_positions": open_slim,
+            "recent_closed_trades": closed_slim,
+            "signal_cards": cards_slim,
+        },
+        "equity": compact_eq,
+        "mc_pools": compact_mc,
+        "leaderboard": compact_lb,
+        "trades": compact_tr,
+    }
+
+
+def build_dashboard(root: Path = ROOT, compact_out: Path | None = None) -> Path:
     p12_sum = _read_json(root / "deliverables" / "phase12" / "phase12_validation_summary.json", {})
     reg = _read_json(root / "deliverables" / "phase11" / "champion_challenger_registry.json", {})
     p13_sum = _read_json(root / "deliverables" / "phase13" / "vol_intel_virgin_summary.json", {})
@@ -320,6 +516,14 @@ def build_dashboard(root: Path = ROOT) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     out_path = out_dir / "adaptive_alpha_dashboard.html"
     out_path.write_text(html, encoding="utf-8")
+
+    if compact_out is not None:
+        compact_payload = _build_compact_payload(payload, leaderboard, trades, fwd, equity_data, mc_pools)
+        compact_json = _format_compact_json(compact_payload)
+        compact_html = _HTML_TEMPLATE.replace("__DATA_JSON__", compact_json)
+        compact_out.parent.mkdir(parents=True, exist_ok=True)
+        compact_out.write_text(compact_html, encoding="utf-8")
+
     return out_path
 
 
@@ -345,6 +549,17 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
       </div>
       <div id="regime-badge-top" class="flex flex-wrap items-center gap-2 text-xs"></div>
     </header>
+
+    <!-- Collapsible Quick Guide -->
+    <details class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-3 sm:px-4 py-2 text-xs">
+      <summary class="cursor-pointer font-semibold text-[var(--foreground)] select-none">📌 Her Şeyi Nereden &amp; Nasıl Takip Edeceğim? (Hızlı Rehber — Tıkla Aç/Kapat)</summary>
+      <ul class="mt-2 space-y-1.5 list-disc pl-4 text-[var(--muted-foreground)]">
+        <li><strong class="text-[var(--foreground)]">Sermaye &amp; Risk Barı (Üst Panel):</strong> Bütçeni (<code>$1K</code>–<code>$100K+</code>) ve işlem başı baz riskini (<code>%0.25</code>–<code>%2.00</code>) seç; tüm geçmiş, açık ve gelecek dolar hesapları anında ölçeklenir.</li>
+        <li><strong class="text-[var(--foreground)]">En İyi Stratejiler (1. Genel Bakış &amp; Stratejiler):</strong> Vitrin kartlarından ve Liderlik Tablosundan 16 Aktif Şampiyon ile yeni OOS adaylarını strateji ailesi adıyla (<code>cross_horizon_tsmom_volscale</code>, <code>ema_cross</code>, <code>ichimoku_trend</code>, <code>dealer_gamma_pin_exhaustion</code> vb.) karşılaştır ve sırala.</li>
+        <li><strong class="text-[var(--foreground)]">Açık &amp; Kapanan İleri Test İşlemleri (2. İleri Test):</strong> Şu an açık olan <code>PAPER_ONLY</code> pozisyonları (giriş, güncel fiyat, trailing stop, anlık R/$ PnL), canlı sinyal kartlarını ve son 60 günde kapanan paper işlemleri izle.</li>
+        <li><strong class="text-[var(--foreground)]">Canlı Yenileme:</strong> Yeni mumları çekip paneli güncellemek için <code>.venv/bin/python scripts/run_forward_paper_step.py --rebuild-dashboard</code> çalıştır (veya <code>/schedule</code> ile günlük otomatikleştir).</li>
+      </ul>
+    </details>
 
     <!-- Persistent Capital & Risk Simulator Bar -->
     <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3">
@@ -464,6 +679,14 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
 
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-semibold">En İyi Stratejiler Vitrini (OOS 2022–2026 Gerçek Performans Liderleri)</h3>
+          <span class="text-xs text-[var(--muted-foreground)]">Dolar değerleri üstteki sermaye/risk barına göre anlık ölçeklenir</span>
+        </div>
+        <div id="spotlight-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="text-sm font-semibold">Tüm Stratejiler Lider Tablosu (Phase 8 + Phase 12 + Phase 13 GVZ/VRP)</h3>
           <div class="flex flex-wrap items-center gap-2 text-xs">
             <select id="lb-group" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)]">
@@ -472,6 +695,12 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
               <option value="Shadow Challenger">Shadow Challenger</option>
               <option value="Bakir Phase 12">Bakir Phase 12 (Katılımcı)</option>
               <option value="Bakir Phase 13 GVZ/VRP">Bakir Phase 13 (GVZ/VRP)</option>
+            </select>
+            <select id="lb-sort" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)]">
+              <option value="oos">Sırala: Toplam OOS R (2022–2026)</option>
+              <option value="hold">Sırala: Son Dönem R (2024–2026)</option>
+              <option value="weight">Sırala: Portföy Ağırlığı (EXP3 %)</option>
+              <option value="pf">Sırala: Profit Factor</option>
             </select>
             <label class="flex items-center gap-1 cursor-pointer">
               <input id="lb-dual" type="checkbox" class="accent-[var(--primary)]" /> Sadece Çift-OOS Pozitif
@@ -482,13 +711,15 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
           <table class="w-full text-xs text-left border-collapse whitespace-nowrap">
             <thead>
               <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
-                <th class="py-1.5 pr-2">Strateji</th>
+                <th class="py-1.5 pr-1.5">#</th>
+                <th class="py-1.5 pr-2">Strateji Ailesi / Kod</th>
                 <th class="py-1.5 px-1.5">Grup</th>
                 <th class="py-1.5 px-1.5">Varlık/TF</th>
                 <th class="py-1.5 px-1.5 text-right">EXP3 %</th>
                 <th class="py-1.5 px-1.5 text-right">Disc R</th>
                 <th class="py-1.5 px-1.5 text-right">Val 22–23 R</th>
                 <th class="py-1.5 px-1.5 text-right">Hold 24–26 R</th>
+                <th class="py-1.5 px-1.5 text-right">Toplam OOS R ($)</th>
                 <th class="py-1.5 px-1.5 text-right">PF / WR%</th>
                 <th class="py-1.5 pl-1.5">Sağlık</th>
               </tr>
@@ -858,29 +1089,76 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
         `<span class="px-2 py-0.5 rounded-full text-xs border" style="border-color:${ok?'var(--success)':'var(--error)'};color:${ok?'var(--success)':'var(--error)'}">${ok?'✓':'✗'} ${k}</span>`
       ).join('');
 
+      renderSpotlight();
       renderLeaderboard();
+    }
+
+    function renderSpotlight() {
+      const box = document.getElementById('spotlight-grid');
+      if (!box) return;
+      const baseRiskUSD = state.capital * (state.riskPct / 100) * state.profileMult;
+      const lb = D.leaderboard || [];
+      const champs = lb.filter(r => r.grp === 'Aktif Champion')
+        .sort((a, b) => (b.val_r + b.hold_r) - (a.val_r + a.hold_r))
+        .slice(0, 3);
+      const topNew = lb.filter(r => r.grp !== 'Aktif Champion' && r.dual_oos)
+        .sort((a, b) => (b.val_r + b.hold_r) - (a.val_r + a.hold_r))
+        .slice(0, 1);
+
+      const picks = [
+        ...champs.map((r, i) => ({ r, badge: `#${i + 1} Aktif Şampiyon`, col: 'var(--primary)' })),
+        ...topNew.map(r => ({ r, badge: 'En Güçlü Yeni Aday', col: 'var(--success)' })),
+      ];
+      box.innerHTML = picks.map(({ r, badge, col }) => {
+        const oosR = (r.val_r || 0) + (r.hold_r || 0);
+        const holdR = r.hold_r || 0;
+        const wText = r.w_pct > 0 ? `EXP3 Ağırlık: ${r.w_pct.toFixed(1)}%` : r.grp;
+        return `<div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1 text-xs min-w-0">
+          <div class="flex items-center justify-between gap-1">
+            <span class="px-1.5 py-0.5 rounded border font-medium" style="border-color:${col};color:${col}">${badge}</span>
+            <span class="font-semibold">${r.sym} · ${r.tf}</span>
+          </div>
+          <div class="font-mono font-semibold text-[var(--foreground)] truncate" title="${r.fam || r.sid}">${r.fam || r.sid}</div>
+          <div class="font-mono font-semibold" style="color:${oosR >= 0 ? 'var(--success)' : 'var(--error)'}">
+            Toplam OOS: ${oosR >= 0 ? '+' : ''}${oosR.toFixed(1)}R (${fmtUSD(oosR * baseRiskUSD)})
+          </div>
+          <div class="text-[var(--muted-foreground)] font-mono">2024–26: ${holdR >= 0 ? '+' : ''}${holdR.toFixed(1)}R · PF ${(r.pf || 0).toFixed(2)}</div>
+          <div class="text-[var(--muted-foreground)] truncate">${wText} · ${r.health}</div>
+        </div>`;
+      }).join('');
     }
 
     function renderLeaderboard() {
       const grp = document.getElementById('lb-group').value;
+      const sortBy = (document.getElementById('lb-sort') && document.getElementById('lb-sort').value) || 'oos';
       const dualOnly = document.getElementById('lb-dual').checked;
-      const rows = (D.leaderboard || []).filter(r => (grp === 'ALL' || r.grp === grp) && (!dualOnly || r.dual_oos));
+      const baseRiskUSD = state.capital * (state.riskPct / 100) * state.profileMult;
+      const rows = (D.leaderboard || []).filter(r => (grp === 'ALL' || r.grp === grp) && (!dualOnly || r.dual_oos)).slice();
+      rows.sort((a, b) => {
+        if (sortBy === 'hold') return (b.hold_r || 0) - (a.hold_r || 0);
+        if (sortBy === 'weight') return (b.w_pct || 0) - (a.w_pct || 0);
+        if (sortBy === 'pf') return (b.pf || 0) - (a.pf || 0);
+        return ((b.val_r || 0) + (b.hold_r || 0)) - ((a.val_r || 0) + (a.hold_r || 0));
+      });
       const tb = document.getElementById('lb-body');
-      tb.innerHTML = rows.slice(0, 100).map(r => {
+      tb.innerHTML = rows.slice(0, 100).map((r, i) => {
+        const oosR = (r.val_r || 0) + (r.hold_r || 0);
         const hCol = r.health === 'HEALTHY' || r.health === 'DUAL_OOS_OK' ? 'var(--success)'
                    : (r.health === 'WATCH' ? 'var(--warning)' : (r.health.includes('FAIL') || r.health.includes('PROBATION') ? 'var(--error)' : 'var(--muted-foreground)'));
         return `<tr class="border-b border-[var(--border)]">
-          <td class="py-1.5 pr-2 font-mono">${r.sid.slice(0,26)}</td>
+          <td class="py-1.5 pr-1.5 font-mono text-[var(--muted-foreground)]">${i + 1}</td>
+          <td class="py-1.5 pr-2"><div class="font-semibold font-mono">${r.fam || r.sid}</div><div class="text-[var(--muted-foreground)] font-mono">${r.sid.slice(0,22)}</div></td>
           <td class="py-1.5 px-1.5">${r.grp}</td>
           <td class="py-1.5 px-1.5">${r.sym} ${r.tf}</td>
           <td class="py-1.5 px-1.5 text-right font-mono">${r.w_pct>0?r.w_pct.toFixed(1)+'%':'—'}</td>
           <td class="py-1.5 px-1.5 text-right font-mono">${r.disc_r>=0?'+':''}${r.disc_r.toFixed(1)}</td>
           <td class="py-1.5 px-1.5 text-right font-mono" style="color:${r.val_r>=0?'var(--success)':'var(--error)'}">${r.val_r>=0?'+':''}${r.val_r.toFixed(1)}</td>
           <td class="py-1.5 px-1.5 text-right font-mono" style="color:${r.hold_r>=0?'var(--success)':'var(--error)'}">${r.hold_r>=0?'+':''}${r.hold_r.toFixed(1)}</td>
+          <td class="py-1.5 px-1.5 text-right font-mono font-semibold" style="color:${oosR>=0?'var(--success)':'var(--error)'}">${oosR>=0?'+':''}${oosR.toFixed(1)}R (${fmtUSD(oosR * baseRiskUSD)})</td>
           <td class="py-1.5 px-1.5 text-right font-mono">${r.pf.toFixed(2)} / ${r.wr.toFixed(0)}%</td>
           <td class="py-1.5 pl-1.5" style="color:${hCol}">${r.health}</td>
         </tr>`;
-      }).join('') || `<tr><td colspan="9" class="py-4 text-center text-[var(--muted-foreground)]">Bu filtrede strateji yok.</td></tr>`;
+      }).join('') || `<tr><td colspan="11" class="py-4 text-center text-[var(--muted-foreground)]">Bu filtrede strateji yok.</td></tr>`;
     }
 
     function renderForward() {
@@ -1165,6 +1443,7 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
       state.eqRange = b.dataset.range; drawEquityChart();
     }));
     document.getElementById('lb-group').addEventListener('change', renderLeaderboard);
+    document.getElementById('lb-sort').addEventListener('change', renderLeaderboard);
     document.getElementById('lb-dual').addEventListener('change', renderLeaderboard);
     ['tr-sym', 'tr-grp', 'tr-period', 'tr-dir'].forEach(id => document.getElementById(id).addEventListener('change', renderTrades));
     document.getElementById('mc-regime').addEventListener('change', runMonteCarlo);
@@ -1183,8 +1462,15 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
 
 
 def main() -> None:
-    out_html = build_dashboard(ROOT)
+    import argparse
+
+    ap = argparse.ArgumentParser(description="Build interactive Turkish HTML dashboard")
+    ap.add_argument("--compact-out", type=Path, default=None, help="Optional output path for compact artifact HTML")
+    args = ap.parse_args()
+    out_html = build_dashboard(ROOT, compact_out=args.compact_out)
     print(f"Built interactive dashboard: {out_html} ({out_html.stat().st_size:,} bytes)")
+    if args.compact_out is not None and args.compact_out.exists():
+        print(f"Built compact dashboard: {args.compact_out} ({args.compact_out.stat().st_size:,} bytes)")
 
 
 if __name__ == "__main__":
