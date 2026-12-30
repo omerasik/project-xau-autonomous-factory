@@ -1,0 +1,19 @@
+{
+  "name": "adaptive-alpha-command-center",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Adaptive Alpha Engine PAPER_ONLY Command Center",
+  "scripts": {
+    "build": "./node_modules/.bin/esbuild src/client.js --bundle --minify --format=esm --outfile=public/bundle.js",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "firebase": "^11.4.0",
+    "firebase-admin": "^13.2.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

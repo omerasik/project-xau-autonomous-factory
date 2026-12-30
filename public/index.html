@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adaptive Alpha Komuta Merkezi — Strateji &amp; İşlem Takibi</title>
+  <meta name="description" content="Sade ve görsel PAPER_ONLY strateji kontrol paneli: fiyat üzerinde al-sat işaretleri, tarih aralığı bazlı kazanç analizi, sermaye/risk simülatörü ve otonom yenilenme yönetimi." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Command Bar -->
+    <header class="topbar">
+      <div class="brand-group">
+        <h1>Adaptive Alpha Komuta Merkezi</h1>
+        <span class="status-badge" id="mode-badge">PAPER_ONLY · Gerçek Emir Kapalı</span>
+        <span class="sync-note" id="sync-note">Yükleniyor...</span>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-refresh" class="btn btn-secondary" type="button">↻ Canlı Fiyat Güncelle</button>
+        <button id="btn-save" class="btn btn-secondary" type="button">Ayarları Kaydet</button>
+        <button id="btn-theme" class="btn btn-icon" type="button" title="Açık / Koyu Tema" aria-label="Tema Değiştir">◐</button>
+        <button id="btn-auth" class="btn btn-primary" type="button">Google ile Giriş Yap</button>
+      </div>
+    </header>
+
+    <div id="auth-banner" class="notice-banner hidden" role="status"></div>
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- Single-Row Lazy Control Strip -->
+    <section class="control-strip" aria-label="Sermaye, Risk ve Tarih Aralığı Kontrolleri">
+      <div class="ctrl-group">
+        <span class="ctrl-label">Bütçe ($)</span>
+        <div class="ctrl-inline">
+          <input id="cap-input" type="number" min="100" max="100000000" step="500" value="100000" aria-label="Sermaye" />
+          <div class="pill-row">
+            <button type="button" class="pill cap-btn" data-cap="1000">$1K</button>
+            <button type="button" class="pill cap-btn" data-cap="5000">$5K</button>
+            <button type="button" class="pill cap-btn" data-cap="10000">$10K</button>
+            <button type="button" class="pill cap-btn" data-cap="25000">$25K</button>
+            <button type="button" class="pill cap-btn active" data-cap="100000">$100K</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ctrl-group ctrl-risk">
+        <div class="ctrl-label-row">
+          <span class="ctrl-label">İşlem Riski</span>
+          <span class="mono" id="risk-readout">%1.00 ($1,000)</span>
+        </div>
+        <div class="ctrl-inline">
+          <input id="risk-slider" type="range" min="0.25" max="2.00" step="0.05" value="1.00" aria-label="Risk Yüzdesi" />
+          <select id="profile-select" aria-label="Risk Profili">
+            <option value="1.0">1.0x Tam</option>
+            <option value="0.75">0.75x Dengeli</option>
+            <option value="0.5">0.5x Koruma</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="ctrl-group ctrl-dates">
+        <span class="ctrl-label">Tarih Aralığı</span>
+        <div class="ctrl-inline">
+          <div class="pill-row">
+            <button type="button" class="pill rng-btn" data-range="90d">Son 90G</button>
+            <button type="button" class="pill rng-btn" data-range="2026">2026</button>
+            <button type="button" class="pill rng-btn active" data-range="2024-2026">2024–2026</button>
+            <button type="button" class="pill rng-btn" data-range="2022-2026">2022–2026</button>
+            <button type="button" class="pill rng-btn" data-range="2018-2026">2018–2026</button>
+            <button type="button" class="pill rng-btn" data-range="all">Tümü</button>
+          </div>
+          <div class="date-inputs">
+            <input id="ym-from" type="month" value="2024-01" aria-label="Başlangıç Ayı" />
+            <span class="date-sep">–</span>
+            <input id="ym-to" type="month" value="2026-12" aria-label="Bitiş Ayı" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Clean KPI Tiles -->
+    <section class="kpi-grid" aria-label="Özet Göstergeler">
+      <article class="kpi-card">
+        <span class="kpi-title">Seçili Dönem Net Kazanç</span>
+        <strong class="kpi-value mono" id="kpi-period-pnl">—</strong>
+        <span class="kpi-sub mono" id="kpi-period-sub">—</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-title">Açık Pozisyonlar (Canlı)</span>
+        <strong class="kpi-value mono" id="kpi-open-pnl">—</strong>
+        <span class="kpi-sub mono" id="kpi-open-sub">—</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-title">Seçili Dönem Maks. Düşüş</span>
+        <strong class="kpi-value mono warn" id="kpi-dd">—</strong>
+        <span class="kpi-sub" id="kpi-dd-sub">—</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-title">Piyasa Rejimi &amp; Araştırma</span>
+        <strong class="kpi-value" id="kpi-regime">—</strong>
+        <span class="kpi-sub mono" id="kpi-research-sub">—</span>
+      </article>
+    </section>
+
+    <!-- 4-Tab Navigation -->
+    <nav class="tab-nav" role="tablist" aria-label="Görünümler">
+      <button type="button" class="tab-btn active" role="tab" data-tab="charts">1. Grafik &amp; Stratejiler</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="trades">2. Açık &amp; Geçmiş İşlemler</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="renewal">3. Otonom Yenilenme &amp; Yönetim</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="simulator">4. Gelecek Simülatörü</button>
+    </nav>
+
+    <!-- TAB 1: CHARTS & STRATEGIES -->
+    <main>
+      <section id="panel-charts" class="tab-panel">
+        <div class="surface-card chart-card">
+          <div class="card-head">
+            <div class="mode-switch">
+              <button type="button" class="switch-btn active" id="mode-trade-chart" data-cmode="trade">Fiyat Üzerinde İşlemler</button>
+              <button type="button" class="switch-btn" id="mode-growth-chart" data-cmode="growth">Sermaye Büyümesi</button>
+            </div>
+            <div class="chart-controls" id="trade-chart-controls">
+              <div class="pill-row">
+                <button type="button" class="pill sym-btn active" data-sym="BTCUSDT">BTC</button>
+                <button type="button" class="pill sym-btn" data-sym="ETHUSDT">ETH</button>
+                <button type="button" class="pill sym-btn" data-sym="XAUUSD">XAU (Altın)</button>
+              </div>
+              <div class="pill-row">
+                <button type="button" class="pill tf-btn active" data-tf="h4">4S Canlı</button>
+                <button type="button" class="pill tf-btn" data-tf="d1">1G (2022–26)</button>
+              </div>
+              <select id="chart-strat-filter" aria-label="Grafik Strateji Filtresi">
+                <option value="ALL">Tüm Stratejiler</option>
+              </select>
+            </div>
+            <div class="chart-controls hidden" id="growth-chart-controls">
+              <span class="mini-label" id="growth-focus-label">Ana Sistem (Seçili Dönem)</span>
+              <button type="button" class="pill" id="btn-reset-focus">Ana Sisteme Dön</button>
+            </div>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="main-canvas"></canvas>
+            <div id="chart-tooltip" class="chart-tooltip hidden"></div>
+          </div>
+          <div class="chart-legend" id="chart-legend"></div>
+        </div>
+
+        <div class="surface-card">
+          <div class="card-head">
+            <div>
+              <h2>Seçili Tarih Aralığında Strateji Kazançları</h2>
+              <span class="card-meta" id="strat-range-meta">—</span>
+            </div>
+            <div class="chart-controls">
+              <select id="strat-sort" aria-label="Sıralama">
+                <option value="period">Seçili Dönem Kazancı ($)</option>
+                <option value="oos">Toplam OOS (2022–2026)</option>
+                <option value="weight">Portföy Ağırlığı (%)</option>
+                <option value="pf">Profit Factor</option>
+              </select>
+              <label class="toggle-chip">
+                <input type="checkbox" id="strat-dual-only" />
+                <span>Sadece Çift-OOS +</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="pill-row filter-strip">
+            <button type="button" class="pill cat-btn active" data-cat="ALL">Tümü</button>
+            <button type="button" class="pill cat-btn" data-cat="CHAMP">Aktif Şampiyonlar</button>
+            <button type="button" class="pill cat-btn" data-cat="P14">Yeni MM &amp; Hibrit (P14)</button>
+            <button type="button" class="pill cat-btn" data-cat="PARTICIPANT">Katılımcı &amp; Volatilite</button>
+            <button type="button" class="pill cat-btn" data-cat="SHADOW">Yedek Kulübesi</button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Strateji</th>
+                  <th>Varlık / TF</th>
+                  <th class="num">Dönem Kazancı</th>
+                  <th class="bar-col">Dağılım</th>
+                  <th class="num">OOS (22–26)</th>
+                  <th class="num">PF / Win</th>
+                  <th>Durum</th>
+                  <th class="num">İşlem</th>
+                </tr>
+              </thead>
+              <tbody id="strat-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: OPEN & CLOSED TRADES -->
+      <section id="panel-trades" class="tab-panel hidden">
+        <div class="surface-card">
+          <div class="card-head">
+            <h2>Açık İleri Test Pozisyonları (Canlı Takip)</h2>
+            <span class="card-meta mono" id="open-meta">—</span>
+          </div>
+          <div class="open-grid" id="open-positions-grid"></div>
+        </div>
+
+        <div class="surface-card">
+          <div class="card-head">
+            <div>
+              <h2>Kapanan İşlemler (Paper &amp; Doğrulanmış Backtest)</h2>
+              <span class="card-meta mono" id="closed-stats">—</span>
+            </div>
+            <div class="chart-controls">
+              <select id="tr-sym-filter" aria-label="Varlık Filtresi">
+                <option value="ALL">Tüm Varlıklar</option>
+                <option value="BTCUSDT">BTCUSDT</option>
+                <option value="ETHUSDT">ETHUSDT</option>
+                <option value="XAUUSD">XAUUSD</option>
+              </select>
+              <select id="tr-dir-filter" aria-label="Yön Filtresi">
+                <option value="ALL">AL &amp; SAT</option>
+                <option value="LONG">Sadece AL (LONG)</option>
+                <option value="SHORT">Sadece SAT (SHORT)</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Tarih</th>
+                  <th>Varlık / TF</th>
+                  <th>Strateji</th>
+                  <th>Yön</th>
+                  <th class="num">Giriş → Çıkış</th>
+                  <th>Sebep</th>
+                  <th class="num">Sonuç (R / $)</th>
+                </tr>
+              </thead>
+              <tbody id="closed-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: DYNAMIC SELF-RENEWAL & GOVERNANCE -->
+      <section id="panel-renewal" class="tab-panel hidden">
+        <div class="surface-card">
+          <div class="card-head">
+            <h2>Sistem Kendini Neye Göre Yeniliyor?</h2>
+            <span class="status-badge ok" id="ks-badge">Koruma: NORMAL</span>
+          </div>
+          <div class="step-strip" id="renewal-steps"></div>
+        </div>
+
+        <div class="split-grid">
+          <div class="surface-card">
+            <h2>Anlık Piyasa Rejimi Olasılıkları</h2>
+            <div class="bar-list" id="regime-bars"></div>
+          </div>
+          <div class="surface-card">
+            <h2>Keşif &amp; Eleme Hunisi (Yeni Strateji Akışı)</h2>
+            <div class="bar-list" id="funnel-bars"></div>
+            <div class="phase-chips" id="phase-chips"></div>
+          </div>
+        </div>
+
+        <div class="surface-card">
+          <div class="card-head">
+            <h2>Değişim &amp; Yeni Pilot Önerileri (Onayınla Aktifleşir)</h2>
+            <span class="card-meta">Hiçbir değişiklik otomatik canlıya alınmaz</span>
+          </div>
+          <div class="proposal-list" id="proposals-list"></div>
+        </div>
+
+        <div class="surface-card">
+          <div class="card-head">
+            <h2>Yönetim Karar Geçmişin</h2>
+            <span class="card-meta" id="actions-meta">Giriş yapınca bulutta saklanır</span>
+          </div>
+          <div class="actions-log" id="actions-log"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: MONTE CARLO SIMULATOR -->
+      <section id="panel-simulator" class="tab-panel hidden">
+        <div class="surface-card">
+          <div class="card-head">
+            <h2>Gelecek Büyüme Simülatörü (200 Ampirik Senaryo)</h2>
+            <div class="chart-controls">
+              <select id="mc-regime" aria-label="Piyasa Rejimi">
+                <option value="oos_2024_2026">2024–2026 Gerçekçi (Önerilen)</option>
+                <option value="oos_2022_2026">2022–2026 Geniş OOS</option>
+                <option value="full_2004_2026">2004–2026 Tüm Tarih</option>
+              </select>
+              <div class="pill-row">
+                <button type="button" class="pill mc-hor-btn" data-hor="90">3 Ay</button>
+                <button type="button" class="pill mc-hor-btn active" data-hor="180">6 Ay</button>
+                <button type="button" class="pill mc-hor-btn" data-hor="365">1 Yıl</button>
+              </div>
+              <button type="button" class="btn btn-primary" id="mc-rerun">Yeniden Çalıştır</button>
+            </div>
+          </div>
+          <div class="kpi-grid kpi-3" id="mc-stats"></div>
+          <div class="canvas-wrap">
+            <canvas id="mc-canvas"></canvas>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Adaptive Alpha Komuta Merkezi · Sadece simülasyon / PAPER_ONLY</span>
+      <span class="mono" id="footer-meta">—</span>
+    </footer>
+  </div>
+
+  <script type="module" src="/bundle.js"></script>
+</body>
+</html>

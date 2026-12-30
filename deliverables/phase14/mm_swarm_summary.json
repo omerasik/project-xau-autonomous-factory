@@ -1,0 +1,675 @@
+{
+  "generated_utc": "2026-12-30T15:05:00Z",
+  "mode": "PAPER_ONLY",
+  "autonomous_live_mutation_allowed": false,
+  "campaign_id": "project_xau_phase14_mm_hedgefund_swarm",
+  "families": [
+    "mm_avellaneda_stoikov_inventory_skew",
+    "mm_ofi_liquidity_vacuum_snipe",
+    "hf_hawkes_self_exciting_momentum",
+    "hf_kalman_ou_stat_arb_spread",
+    "hybrid_champion_tsmom_mm_filter",
+    "hybrid_champion_trend_hawkes_boost"
+  ],
+  "symbols_swept": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "XAUUSD"
+  ],
+  "timeframes": [
+    "1H",
+    "2H",
+    "4H",
+    "6H",
+    "8H",
+    "12H"
+  ],
+  "thresholds": [
+    0.75,
+    1.0,
+    1.25
+  ],
+  "cumulative_trials_total": 4405221741,
+  "stage_counts": {
+    "total_evals": 324000,
+    "plateau_candidates": 94,
+    "cost_15x_20x_passed": 93,
+    "exact_parity_passed": 93,
+    "corr_passed": 93,
+    "exported_survivors": 12
+  },
+  "dual_oos_positive_count": 6,
+  "per_symbol_summary": {
+    "BTCUSDT": {
+      "evals": 108000,
+      "plateau_candidates": 34,
+      "cost_15x_20x_passed": 34,
+      "exact_parity_passed": 34,
+      "corr_passed": 34,
+      "elapsed_sec": 52.7
+    },
+    "ETHUSDT": {
+      "evals": 108000,
+      "plateau_candidates": 34,
+      "cost_15x_20x_passed": 34,
+      "exact_parity_passed": 34,
+      "corr_passed": 34,
+      "elapsed_sec": 17.07
+    },
+    "XAUUSD": {
+      "evals": 108000,
+      "plateau_candidates": 26,
+      "cost_15x_20x_passed": 25,
+      "exact_parity_passed": 25,
+      "corr_passed": 25,
+      "elapsed_sec": 37.51
+    }
+  },
+  "per_family_summary": {
+    "mm_avellaneda_stoikov_inventory_skew": {
+      "evals": 54000,
+      "plateau_candidates": 12,
+      "cost_15x_20x_passed": 12,
+      "exact_parity_passed": 12,
+      "corr_passed": 12,
+      "avg_disc_signals": 1351.2
+    },
+    "mm_ofi_liquidity_vacuum_snipe": {
+      "evals": 54000,
+      "plateau_candidates": 13,
+      "cost_15x_20x_passed": 13,
+      "exact_parity_passed": 13,
+      "corr_passed": 13,
+      "avg_disc_signals": 616.9
+    },
+    "hf_hawkes_self_exciting_momentum": {
+      "evals": 54000,
+      "plateau_candidates": 18,
+      "cost_15x_20x_passed": 17,
+      "exact_parity_passed": 17,
+      "corr_passed": 17,
+      "avg_disc_signals": 1024.1
+    },
+    "hf_kalman_ou_stat_arb_spread": {
+      "evals": 54000,
+      "plateau_candidates": 16,
+      "cost_15x_20x_passed": 16,
+      "exact_parity_passed": 16,
+      "corr_passed": 16,
+      "avg_disc_signals": 161.5
+    },
+    "hybrid_champion_tsmom_mm_filter": {
+      "evals": 54000,
+      "plateau_candidates": 17,
+      "cost_15x_20x_passed": 17,
+      "exact_parity_passed": 17,
+      "corr_passed": 17,
+      "avg_disc_signals": 415.5
+    },
+    "hybrid_champion_trend_hawkes_boost": {
+      "evals": 54000,
+      "plateau_candidates": 18,
+      "cost_15x_20x_passed": 18,
+      "exact_parity_passed": 18,
+      "corr_passed": 18,
+      "avg_disc_signals": 592.3
+    }
+  },
+  "survivors": [
+    {
+      "sleeve_id": "ETHUSDT_8H_hybrid_champion_tr_f49e2393",
+      "symbol": "ETHUSDT",
+      "asset_class": "Crypto",
+      "timeframe": "8H",
+      "family": "hybrid_champion_trend_hawkes_boost",
+      "threshold": 1.25,
+      "sl_model": "fixed_pct",
+      "sl_param": 2.5,
+      "exit_preset": "trail_3.0_s0.5",
+      "plateau_score": 101.869828,
+      "plateau_pos_frac": 1.0,
+      "disc_sharpe_ann_est": 12.1487,
+      "disc_net_r_1x": 123.4526,
+      "disc_net_r_15x": 114.3305,
+      "disc_net_r_20x": 105.7687,
+      "parity_diff_r": 1.4210854715202004e-14,
+      "disc_max_corr_vs_p8": 0.2092,
+      "full_net_r": 158.903,
+      "full_n_trades": 278,
+      "dual_oos_positive": true,
+      "splits": {
+        "discovery": {
+          "n_trades": 112,
+          "net_r": 122.369,
+          "win_rate": 0.2679,
+          "avg_r": 1.0926,
+          "profit_factor": 2.537
+        },
+        "virgin_val_2022_2023": {
+          "n_trades": 60,
+          "net_r": 0.292,
+          "win_rate": 0.2167,
+          "avg_r": 0.0049,
+          "profit_factor": 1.007
+        },
+        "virgin_holdout_2024_2026": {
+          "n_trades": 106,
+          "net_r": 36.242,
+          "win_rate": 0.2547,
+          "avg_r": 0.3419,
+          "profit_factor": 1.48
+        }
+      }
+    },
+    {
+      "sleeve_id": "ETHUSDT_8H_hybrid_champion_ts_4ffea8cd",
+      "symbol": "ETHUSDT",
+      "asset_class": "Crypto",
+      "timeframe": "8H",
+      "family": "hybrid_champion_tsmom_mm_filter",
+      "threshold": 1.0,
+      "sl_model": "atr",
+      "sl_param": 1.75,
+      "exit_preset": "time_48_tp5.0R",
+      "plateau_score": 78.634715,
+      "plateau_pos_frac": 1.0,
+      "disc_sharpe_ann_est": 17.6291,
+      "disc_net_r_1x": 50.6,
+      "disc_net_r_15x": 48.4782,
+      "disc_net_r_20x": 46.4254,
+      "parity_diff_r": 7.105427357601002e-15,
+      "disc_max_corr_vs_p8": 0.177,
+      "full_net_r": 54.593,
+      "full_n_trades": 106,
+      "dual_oos_positive": true,
+      "splits": {
+        "discovery": {
+          "n_trades": 52,
+          "net_r": 50.6,
+          "win_rate": 0.4423,
+          "avg_r": 0.9731,
+          "profit_factor": 2.853
+        },
+        "virgin_val_2022_2023": {
+          "n_trades": 21,
+          "net_r": 2.775,
+          "win_rate": 0.3333,
+          "avg_r": 0.1322,
+          "profit_factor": 1.212
+        },
+        "virgin_holdout_2024_2026": {
+          "n_trades": 33,
+          "net_r": 1.218,
+          "win_rate": 0.303,
+          "avg_r": 0.0369,
+          "profit_factor": 1.055
+        }
+      }
+    },
+    {
+      "sleeve_id": "BTCUSDT_6H_hf_hawkes_self_exc_f5e5d1e8",
+      "symbol": "BTCUSDT",
+      "asset_class": "Crypto",
+      "timeframe": "6H",
+      "family": "hf_hawkes_self_exciting_momentum",
+      "threshold": 0.75,
+      "sl_model": "fixed_pct",
+      "sl_param": 1.5,
+      "exit_preset": "fixed_8.0R",
+      "plateau_score": 63.644251,
+      "plateau_pos_frac": 1.0,
+      "disc_sharpe_ann_est": 12.4047,
+      "disc_net_r_1x": 158.2901,
+      "disc_net_r_15x": 134.8529,
+      "disc_net_r_20x": 113.5813,
+      "parity_diff_r": 0.0,
+      "disc_max_corr_vs_p8": 0.247,
+      "full_net_r": 154.952,
+      "full_n_trades": 544,
+      "dual_oos_positive": false,
+      "splits": {
+        "discovery": {
+          "n_trades": 274,
+          "net_r": 157.373,
+          "win_rate": 0.1971,
+          "avg_r": 0.5744,
+          "profit_factor": 1.707
+        },
+        "virgin_val_2022_2023": {
+          "n_trades": 109,
+          "net_r": -13.881,
+          "win_rate": 0.1101,
+          "avg_r": -0.1273,
+          "profit_factor": 0.859
+        },
+        "virgin_holdout_2024_2026": {
+          "n_trades": 161,
+          "net_r": 11.46,
+          "win_rate": 0.1366,
+          "avg_r": 0.0712,
+          "profit_factor": 1.081
+        }
+      }
+    },
+    {
+      "sleeve_id": "BTCUSDT_2H_hybrid_champion_ts_2adab789",
+      "symbol": "BTCUSDT",
+      "asset_class": "Crypto",
+      "timeframe": "2H",
+      "family": "hybrid_champion_tsmom_mm_filter",
+      "threshold": 1.25,
+      "sl_model": "atr",
+      "sl_param": 3.0,
+      "exit_preset": "be1.5_2.5R",
+      "plateau_score": 62.053499,
+      "plateau_pos_frac": 1.0,
+      "disc_sharpe_ann_est": 9.9801,
+      "disc_net_r_1x": 48.551,
+      "disc_net_r_15x": 45.1987,
+      "disc_net_r_20x": 41.9937,
+      "parity_diff_r": 7.105427357601002e-15,
+      "disc_max_corr_vs_p8": 0.233,
+      "full_net_r": 45.673,
+      "full_n_trades": 183,
+      "dual_oos_positive": false,
+      "splits": {
+        "discovery": {
+          "n_trades": 86,
+          "net_r": 48.551,
+          "win_rate": 0.5,
+          "avg_r": 0.5645,
+          "profit_factor": 2.363
+        },
+        "virgin_val_2022_2023": {
+          "n_trades": 40,
+          "net_r": -1.124,
+          "win_rate": 0.275,
+          "avg_r": -0.0281,
+          "profit_factor": 0.953
+        },
+        "virgin_holdout_2024_2026": {
+          "n_trades": 57,
+          "net_r": -1.754,
+          "win_rate": 0.2807,
+          "avg_r": -0.0308,
+          "profit_factor": 0.951
+        }
+      }
+    },
+    {
+      "sleeve_id": "BTCUSDT_1H_hf_hawkes_self_exc_bdc70ef5",
+      "symbol": "BTCUSDT",
+      "asset_class": "Crypto",
+      "timeframe": "1H",
+      "family": "hf_hawkes_self_exciting_momentum",
+      "threshold": 1.25,
+      "sl_model": "atr",
+      "sl_param": 3.0,
+      "exit_preset": "ptp1.5_50_7.0R",
+      "plateau_score": 39.520915,
+      "plateau_pos_frac": 1.0,
+      "disc_sharpe_ann_est": 14.4472,
+      "disc_net_r_1x": 66.3107,
+      "disc_net_r_15x": 54.5255,
+      "disc_net_r_20x": 43.5271,
+      "parity_diff_r": 0.0,
+      "disc_max_corr_vs_p8": 0.2927,
+      "full_net_r": 33.539,
+      "full_n_trades": 625,
+      "dual_oos_positive": false,
+      "splits": {
+        "discovery": {
+          "n_trades": 273,
+          "net_r": 65.076,
+          "win_rate": 0.4579,
+          "avg_r": 0.2384,
+          "profit_factor": 1.436
+        },
+        "virgin_val_2022_2023": {
+          "n_trades": 140,
+          "net_r": -16.111,
+          "win_rate": 0.4,
+          "avg_r": -0.1151,
+          "profit_factor": 0.81
+        },
+        "virgin_holdout_2024_2026": {
+          "n_trades": 212,
+          "net_r": -15.426,
+          "win_rate": 0.3962,
+          "avg_r": -0.0728,
+          "profit_factor": 0.881
+        }
+      }
+    },
+    {
+      "sleeve_id": "BTCUSDT_4H_hf_hawkes_self_exc_85f57ba9",
+      "symbol": "BTCUSDT",
+      "asset_class": "Crypto",
+      "timeframe": "4H",
+      "family": "hf_hawkes_self_exciting_momentum",
+      "threshold": 1.25,
+      "sl_model": "atr",
+      "sl_param": 2.25,
+      "exit_preset": "time_16_tp4.0R",
+      "plateau_score": 39.073215,
+      "plateau_pos_frac": 1.0,
+      "disc_sharpe_ann_est": 8.8485,
+      "disc_net_r_1x": 52.2462,
+      "disc_net_r_15x": 44.6118,
+      "disc_net_r_20x": 37.3281,
+      "parity_diff_r": 2.842170943040401e-14,
+      "disc_max_corr_vs_p8": 0.3006,
+      "full_net_r": 78.87,
+      "full_n_trades": 583,
+      "dual_oos_positive": true,
+      "splits": {
+        "discovery": {
+          "n_trades": 269,
+          "net_r": 51.835,
+          "win_rate": 0.4498,
+          "avg_r": 0.1927,
+          "profit_factor": 1.51
+        },
+        "virgin_val_2022_2023": {
+          "n_trades": 125,
+          "net_r": 9.322,
+          "win_rate": 0.432,
+          "avg_r": 0.0746,
+          "profit_factor": 1.186
+        },
+        "virgin_holdout_2024_2026": {
+          "n_trades": 189,
+          "net_r": 17.713,
+          "win_rate": 0.4392,
+          "avg_r": 0.0937,
+          "profit_factor": 1.219
+        }
+      }
+    },
+    {
+      "sleeve_id": "BTCUSDT_8H_hf_hawkes_self_exc_be2acdf5",
+      "symbol": "BTCUSDT",
+      "asset_class": "Crypto",
+      "timeframe": "8H",
+      "family": "hf_hawkes_self_exciting_momentum",
+      "threshold": 1.25,
+      "sl_model": "atr",
+      "sl_param": 0.75,
+      "exit_preset": "fixed_1.5R",
+      "plateau_score": 35.581084,
+      "plateau_pos_frac": 1.0,
+      "disc_sharpe_ann_est": 9.6424,
+      "disc_net_r_1x": 54.3741,
+      "disc_net_r_15x": 44.7083,
+      "disc_net_r_20x": 35.8049,
+      "parity_diff_r": 2.842170943040401e-14,
+      "disc_max_corr_vs_p8": 0.2111,
+      "full_net_r": 82.683,
+      "full_n_trades": 444,
+      "dual_oos_positive": true,
+      "splits": {
+        "discovery": {
+          "n_trades": 221,
+          "net_r": 54.374,
+          "win_rate": 0.5385,
+          "avg_r": 0.246,
+          "profit_factor": 1.531
+        },
+        "virgin_val_2022_2023": {
+          "n_trades": 95,
+          "net_r": 17.782,
+          "win_rate": 0.5263,
+          "avg_r": 0.1872,
+          "profit_factor": 1.395
+        },
+        "virgin_holdout_2024_2026": {
+          "n_trades": 128,
+          "net_r": 10.527,
+          "win_rate": 0.4844,
+          "avg_r": 0.0822,
+          "profit_factor": 1.158
+        }
+      }
+    },
+    {
+      "sleeve_id": "ETHUSDT_12H_hf_hawkes_self_exc_47cecb0f",
+      "symbol": "ETHUSDT",
+      "asset_class": "Crypto",
+      "timeframe": "12H",
+      "family": "hf_hawkes_self_exciting_momentum",
+      "threshold": 1.25,
+      "sl_model": "fixed_pct",
+      "sl_param": 3.0,
+      "exit_preset": "sig_exit_trail2.5",
+      "plateau_score": 34.128283,
+      "plateau_pos_frac": 1.0,
+      "disc_sharpe_ann_est": 1.9859,
+      "disc_net_r_1x": 89.0364,
+      "disc_net_r_15x": 82.9979,
+      "disc_net_r_20x": 77.2748,
+      "parity_diff_r": 5.684341886080802e-14,
+      "disc_max_corr_vs_p8": 0.2007,
+      "full_net_r": 130.574,
+      "full_n_trades": 208,
+      "dual_oos_positive": true,
+      "splits": {
+        "discovery": {
+          "n_trades": 94,
+          "net_r": 89.036,
+          "win_rate": 0.3511,
+          "avg_r": 0.9472,
+          "profit_factor": 2.512
+        },
+        "virgin_val_2022_2023": {
+          "n_trades": 41,
+          "net_r": 10.571,
+          "win_rate": 0.2439,
+          "avg_r": 0.2578,
+          "profit_factor": 1.365
+        },
+        "virgin_holdout_2024_2026": {
+          "n_trades": 73,
+          "net_r": 30.966,
+          "win_rate": 0.3014,
+          "avg_r": 0.4242,
+          "profit_factor": 1.647
+        }
+      }
+    },
+    {
+      "sleeve_id": "BTCUSDT_6H_hybrid_champion_tr_827a5835",
+      "symbol": "BTCUSDT",
+      "asset_class": "Crypto",
+      "timeframe": "6H",
+      "family": "hybrid_champion_trend_hawkes_boost",
+      "threshold": 1.25,
+      "sl_model": "atr",
+      "sl_param": 1.0,
+      "exit_preset": "fixed_8.0R",
+      "plateau_score": 29.027278,
+      "plateau_pos_frac": 1.0,
+      "disc_sharpe_ann_est": 8.051,
+      "disc_net_r_1x": 89.6588,
+      "disc_net_r_15x": 79.8003,
+      "disc_net_r_20x": 70.7291,
+      "parity_diff_r": 1.4210854715202004e-14,
+      "disc_max_corr_vs_p8": 0.2225,
+      "full_net_r": 114.752,
+      "full_n_trades": 300,
+      "dual_oos_positive": false,
+      "splits": {
+        "discovery": {
+          "n_trades": 123,
+          "net_r": 88.547,
+          "win_rate": 0.2114,
+          "avg_r": 0.7199,
+          "profit_factor": 1.895
+        },
+        "virgin_val_2022_2023": {
+          "n_trades": 72,
+          "net_r": -0.619,
+          "win_rate": 0.125,
+          "avg_r": -0.0086,
+          "profit_factor": 0.99
+        },
+        "virgin_holdout_2024_2026": {
+          "n_trades": 105,
+          "net_r": 26.824,
+          "win_rate": 0.1619,
+          "avg_r": 0.2555,
+          "profit_factor": 1.297
+        }
+      }
+    },
+    {
+      "sleeve_id": "BTCUSDT_4H_hybrid_champion_tr_effd921d",
+      "symbol": "BTCUSDT",
+      "asset_class": "Crypto",
+      "timeframe": "4H",
+      "family": "hybrid_champion_trend_hawkes_boost",
+      "threshold": 0.75,
+      "sl_model": "atr",
+      "sl_param": 2.0,
+      "exit_preset": "ptp1.0_50_5.0R",
+      "plateau_score": 28.405244,
+      "plateau_pos_frac": 1.0,
+      "disc_sharpe_ann_est": 13.4858,
+      "disc_net_r_1x": 27.3664,
+      "disc_net_r_15x": 21.9117,
+      "disc_net_r_20x": 16.7368,
+      "parity_diff_r": 2.4868995751603507e-14,
+      "disc_max_corr_vs_p8": 0.2736,
+      "full_net_r": 19.305,
+      "full_n_trades": 413,
+      "dual_oos_positive": false,
+      "splits": {
+        "discovery": {
+          "n_trades": 172,
+          "net_r": 25.459,
+          "win_rate": 0.5523,
+          "avg_r": 0.148,
+          "profit_factor": 1.328
+        },
+        "virgin_val_2022_2023": {
+          "n_trades": 92,
+          "net_r": -5.649,
+          "win_rate": 0.5109,
+          "avg_r": -0.0614,
+          "profit_factor": 0.875
+        },
+        "virgin_holdout_2024_2026": {
+          "n_trades": 149,
+          "net_r": -0.505,
+          "win_rate": 0.4899,
+          "avg_r": -0.0034,
+          "profit_factor": 0.993
+        }
+      }
+    },
+    {
+      "sleeve_id": "BTCUSDT_1H_hybrid_champion_ts_6566a20e",
+      "symbol": "BTCUSDT",
+      "asset_class": "Crypto",
+      "timeframe": "1H",
+      "family": "hybrid_champion_tsmom_mm_filter",
+      "threshold": 0.75,
+      "sl_model": "atr",
+      "sl_param": 3.25,
+      "exit_preset": "be2.0_5.0R",
+      "plateau_score": 27.205429,
+      "plateau_pos_frac": 1.0,
+      "disc_sharpe_ann_est": 8.9173,
+      "disc_net_r_1x": 67.3078,
+      "disc_net_r_15x": 57.984,
+      "disc_net_r_20x": 49.2403,
+      "parity_diff_r": 2.842170943040401e-14,
+      "disc_max_corr_vs_p8": 0.2649,
+      "full_net_r": 51.426,
+      "full_n_trades": 441,
+      "dual_oos_positive": false,
+      "splits": {
+        "discovery": {
+          "n_trades": 191,
+          "net_r": 66.435,
+          "win_rate": 0.2775,
+          "avg_r": 0.3478,
+          "profit_factor": 1.585
+        },
+        "virgin_val_2022_2023": {
+          "n_trades": 85,
+          "net_r": -8.223,
+          "win_rate": 0.1647,
+          "avg_r": -0.0967,
+          "profit_factor": 0.857
+        },
+        "virgin_holdout_2024_2026": {
+          "n_trades": 165,
+          "net_r": -6.786,
+          "win_rate": 0.1515,
+          "avg_r": -0.0411,
+          "profit_factor": 0.935
+        }
+      }
+    },
+    {
+      "sleeve_id": "BTCUSDT_8H_hybrid_champion_tr_eb317553",
+      "symbol": "BTCUSDT",
+      "asset_class": "Crypto",
+      "timeframe": "8H",
+      "family": "hybrid_champion_trend_hawkes_boost",
+      "threshold": 1.25,
+      "sl_model": "fixed_pct",
+      "sl_param": 1.5,
+      "exit_preset": "trail_3.5_s0.0",
+      "plateau_score": 26.955192,
+      "plateau_pos_frac": 1.0,
+      "disc_sharpe_ann_est": 3.8013,
+      "disc_net_r_1x": 145.4008,
+      "disc_net_r_15x": 130.7697,
+      "disc_net_r_20x": 117.4904,
+      "parity_diff_r": 0.0,
+      "disc_max_corr_vs_p8": 0.2869,
+      "full_net_r": 244.388,
+      "full_n_trades": 260,
+      "dual_oos_positive": true,
+      "splits": {
+        "discovery": {
+          "n_trades": 110,
+          "net_r": 145.401,
+          "win_rate": 0.1909,
+          "avg_r": 1.3218,
+          "profit_factor": 2.62
+        },
+        "virgin_val_2022_2023": {
+          "n_trades": 60,
+          "net_r": 52.887,
+          "win_rate": 0.2667,
+          "avg_r": 0.8815,
+          "profit_factor": 2.198
+        },
+        "virgin_holdout_2024_2026": {
+          "n_trades": 90,
+          "net_r": 46.1,
+          "win_rate": 0.2778,
+          "avg_r": 0.5122,
+          "profit_factor": 1.75
+        }
+      }
+    }
+  ],
+  "exported_sleeve_ids": [
+    "ETHUSDT_8H_hybrid_champion_tr_f49e2393",
+    "ETHUSDT_8H_hybrid_champion_ts_4ffea8cd",
+    "BTCUSDT_6H_hf_hawkes_self_exc_f5e5d1e8",
+    "BTCUSDT_2H_hybrid_champion_ts_2adab789",
+    "BTCUSDT_1H_hf_hawkes_self_exc_bdc70ef5",
+    "BTCUSDT_4H_hf_hawkes_self_exc_85f57ba9",
+    "BTCUSDT_8H_hf_hawkes_self_exc_be2acdf5",
+    "ETHUSDT_12H_hf_hawkes_self_exc_47cecb0f",
+    "BTCUSDT_6H_hybrid_champion_tr_827a5835",
+    "BTCUSDT_4H_hybrid_champion_tr_effd921d",
+    "BTCUSDT_1H_hybrid_champion_ts_6566a20e",
+    "BTCUSDT_8H_hybrid_champion_tr_eb317553"
+  ],
+  "elapsed_sec": 119.26
+}

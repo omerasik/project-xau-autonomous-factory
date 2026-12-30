@@ -1,0 +1,111 @@
+rules_version = '2';
+
+// Assumed Data Model:
+//   - Collection factory_snapshots (ID: 'overview' | 'charts') -> server-owned read-only market/strategy snapshots; generated_utc: string
+//   - Collection user_configs (ID: request.auth.uid) -> ownerId: string (immutable), capitalUsd: number (100..100000000),
+//       riskPct: number (0.1..5.0), profileMult: number (0.1..3.0), maxDdLimitPct: number (2.0..50.0),
+//       pausedStrategies: list<string> (unique, size <= 60), dateFrom: string (<= 16), dateTo: string (<= 16), updatedAt: timestamp
+//   - Collection governance_actions (ID: auto) -> ownerId: string (immutable), actionType: enum string,
+//       targetId: string (1..120), note: string (<= 300), createdAt: timestamp
+//
+// Access Matrix:
+//   - factory_snapshots: get/list: any signed-in user; create/update/delete: server only (false)
+//   - user_configs: get/list: owner only (resource.data.ownerId == request.auth.uid);
+//       create/update: owner only (configId == request.auth.uid, immutable ownerId, validated); delete: owner only
+//   - governance_actions: get/list: owner only (resource.data.ownerId == request.auth.uid);
+//       create: owner only (validated); update: denied (immutable audit log); delete: owner only
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidUserConfig(data) {
+      return data.ownerId is string
+        && data.ownerId.size() >= 1
+        && data.ownerId.size() <= 128
+        && data.capitalUsd is number
+        && data.capitalUsd >= 100
+        && data.capitalUsd <= 100000000
+        && data.riskPct is number
+        && data.riskPct >= 0.1
+        && data.riskPct <= 5.0
+        && data.profileMult is number
+        && data.profileMult >= 0.1
+        && data.profileMult <= 3.0
+        && data.maxDdLimitPct is number
+        && data.maxDdLimitPct >= 2.0
+        && data.maxDdLimitPct <= 50.0
+        && data.pausedStrategies is list
+        && data.pausedStrategies.size() <= 60
+        && data.pausedStrategies.toSet().size() == data.pausedStrategies.size()
+        && data.dateFrom is string
+        && data.dateFrom.size() <= 16
+        && data.dateTo is string
+        && data.dateTo.size() <= 16
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGovernanceAction(data) {
+      return data.ownerId is string
+        && data.ownerId.size() >= 1
+        && data.ownerId.size() <= 128
+        && data.actionType is string
+        && data.actionType in ['APPROVE_SWAP', 'REJECT_SWAP', 'PAUSE_STRATEGY', 'RESUME_STRATEGY', 'PAPER_REFRESH']
+        && data.targetId is string
+        && data.targetId.size() >= 1
+        && data.targetId.size() <= 120
+        && data.note is string
+        && data.note.size() <= 300
+        && data.createdAt is timestamp;
+    }
+
+    match /factory_snapshots/{snapshotId} {
+      allow get, list: if isAuthenticated();
+      allow create, update, delete: if false;
+    }
+
+    match /user_configs/{configId} {
+      allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && configId == request.auth.uid
+        && request.resource.data.ownerId == request.auth.uid
+        && hasRequiredFields(['ownerId', 'capitalUsd', 'riskPct', 'profileMult', 'maxDdLimitPct', 'pausedStrategies', 'dateFrom', 'dateTo', 'updatedAt'])
+        && hasOnlyAllowedFields(['ownerId', 'capitalUsd', 'riskPct', 'profileMult', 'maxDdLimitPct', 'pausedStrategies', 'dateFrom', 'dateTo', 'updatedAt'])
+        && isValidUserConfig(request.resource.data);
+      allow update: if isAuthenticated()
+        && configId == request.auth.uid
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == request.auth.uid
+        && areImmutableFieldsUnchanged(['ownerId'])
+        && hasRequiredFields(['ownerId', 'capitalUsd', 'riskPct', 'profileMult', 'maxDdLimitPct', 'pausedStrategies', 'dateFrom', 'dateTo', 'updatedAt'])
+        && hasOnlyAllowedFields(['ownerId', 'capitalUsd', 'riskPct', 'profileMult', 'maxDdLimitPct', 'pausedStrategies', 'dateFrom', 'dateTo', 'updatedAt'])
+        && isValidUserConfig(request.resource.data);
+      allow delete: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /governance_actions/{actionId} {
+      allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && request.resource.data.ownerId == request.auth.uid
+        && hasRequiredFields(['ownerId', 'actionType', 'targetId', 'note', 'createdAt'])
+        && hasOnlyAllowedFields(['ownerId', 'actionType', 'targetId', 'note', 'createdAt'])
+        && isValidGovernanceAction(request.resource.data);
+      allow update: if false;
+      allow delete: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+  }
+}

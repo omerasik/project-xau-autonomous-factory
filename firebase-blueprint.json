@@ -1,0 +1,122 @@
+{
+  "entities": {
+    "FactorySnapshot": {
+      "title": "FactorySnapshot",
+      "description": "Server-seeded read-only snapshot of strategies, monthly return matrices, price/trade overlays, and live PAPER_ONLY state.",
+      "type": "object",
+      "properties": {
+        "generated_utc": {
+          "type": "string",
+          "description": "UTC timestamp of snapshot generation",
+          "maxLength": 64
+        }
+      },
+      "required": ["generated_utc"]
+    },
+    "UserConfig": {
+      "title": "UserConfig",
+      "description": "Per-user saved simulation and portfolio management preferences.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the config owner",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "capitalUsd": {
+          "type": "number",
+          "description": "Simulated account capital in USD (100..100000000)"
+        },
+        "riskPct": {
+          "type": "number",
+          "description": "Base risk percent per trade (0.1..5.0)"
+        },
+        "profileMult": {
+          "type": "number",
+          "description": "Portfolio risk multiplier (0.1..3.0)"
+        },
+        "maxDdLimitPct": {
+          "type": "number",
+          "description": "Alert/limit max drawdown percent (2.0..50.0)"
+        },
+        "pausedStrategies": {
+          "type": "array",
+          "description": "Unique list of strategy IDs paused by the user (max 60)"
+        },
+        "dateFrom": {
+          "type": "string",
+          "description": "Selected start month YYYY-MM",
+          "maxLength": 16
+        },
+        "dateTo": {
+          "type": "string",
+          "description": "Selected end month YYYY-MM",
+          "maxLength": 16
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Firestore server timestamp of last update"
+        }
+      },
+      "required": [
+        "ownerId",
+        "capitalUsd",
+        "riskPct",
+        "profileMult",
+        "maxDdLimitPct",
+        "pausedStrategies",
+        "dateFrom",
+        "dateTo",
+        "updatedAt"
+      ]
+    },
+    "GovernanceAction": {
+      "title": "GovernanceAction",
+      "description": "Immutable per-user audit record for swap approvals, rejections, strategy pauses/resumes, and manual paper refreshes.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the acting user",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "actionType": {
+          "type": "string",
+          "description": "One of APPROVE_SWAP, REJECT_SWAP, PAUSE_STRATEGY, RESUME_STRATEGY, PAPER_REFRESH",
+          "maxLength": 32
+        },
+        "targetId": {
+          "type": "string",
+          "description": "Proposal or strategy ID targeted by the action",
+          "maxLength": 120
+        },
+        "note": {
+          "type": "string",
+          "description": "Short human-readable summary note",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Firestore server timestamp when action was recorded"
+        }
+      },
+      "required": ["ownerId", "actionType", "targetId", "note", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/factory_snapshots/{snapshotId}": {
+      "schema": "FactorySnapshot",
+      "description": "Server-managed overview and chart snapshots (read-only for signed-in users)."
+    },
+    "/user_configs/{configId}": {
+      "schema": "UserConfig",
+      "description": "Owner-scoped saved capital, risk, date range, and paused strategy IDs (document ID equals user UID)."
+    },
+    "/governance_actions/{actionId}": {
+      "schema": "GovernanceAction",
+      "description": "Owner-scoped immutable governance and approval decision log."
+    }
+  }
+}

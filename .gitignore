@@ -38,3 +38,8 @@ data/raw/
 *.db
 *.log
 .DS_Store
+
+# Node / Web Command Center
+node_modules/
+.env*
+public/bundle.js.map
